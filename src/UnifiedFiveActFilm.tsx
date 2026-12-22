@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
 import {
   AbsoluteFill,
+  Sequence,
   interpolate,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { ActSixOutro } from "./ActSixOutro";
 
 export type FilmVariant = "tokenpocket" | "transit";
 
@@ -436,6 +438,7 @@ export const UnifiedFiveActFilm: React.FC<UnifiedFiveActFilmProps> = ({
         overflow: "hidden",
       }}
     >
+      <Sequence from={0} durationInFrames={540}>
       <svg
         width={WIDTH}
         height={HEIGHT}
@@ -855,6 +858,11 @@ export const UnifiedFiveActFilm: React.FC<UnifiedFiveActFilmProps> = ({
           </g>
         )}
       </svg>
+      </Sequence>
+
+      <Sequence from={540} durationInFrames={360}>
+        <ActSixOutro variant={variant} />
+      </Sequence>
     </AbsoluteFill>
   );
 };
