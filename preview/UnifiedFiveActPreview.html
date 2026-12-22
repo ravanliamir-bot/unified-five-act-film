@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unified 5-in-1 Silent Psychological Film — Preview & Code</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #07090d;
+      color: #e6ecf5;
+    }
+    code, pre, .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].scrubber::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1b2432;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #ffb347;
+      border: 2px solid #07090d;
+      box-shadow: 0 0 10px rgba(255, 179, 71, 0.55);
+    }
+    input[type="range"].scrubber::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1b2432;
+    }
+    input[type="range"].scrubber::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #ffb347;
+      border: 2px solid #07090d;
+      box-shadow: 0 0 10px rgba(255, 179, 71, 0.55);
+    }
+    pre.code-view {
+      scrollbar-width: thin;
+      scrollbar-color: #2b384d #0c1017;
+    }
+    pre.code-view::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    pre.code-view::-webkit-scrollbar-track {
+      background: #0c1017;
+    }
+    pre.code-view::-webkit-scrollbar-thumb {
+      background: #2b384d;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased overflow-x-hidden">
+  <div class="max-w-7xl mx-auto px-4 py-4 md:px-6 md:py-5">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(255,179,71,0.8)]"></span>
+          <h1 class="text-base md:text-lg font-semibold tracking-tight text-slate-100">
+            Unified 5-in-1 Silent Psychological Film
+          </h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5 font-mono">
+          1080×1920 · 9:16 · 30 fps · 540 frames · 18.0s · zero text · zero audio
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Variant Toggle -->
+        <div class="inline-flex rounded-lg bg-slate-900 border border-slate-700/80 p-0.5" role="group" aria-label="Film Variant">
+          <button
+            id="btn-tokenpocket"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors bg-amber-400/15 text-amber-300 border border-amber-400/40"
+          >
+            TokenPocket
+          </button>
+          <button
+            id="btn-transit"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors text-slate-400 border border-transparent hover:text-slate-200"
+          >
+            Transit
+          </button>
+        </div>
+
+        <!-- Drawer Toggle on smaller screens / toggleable always -->
+        <button
+          id="btn-toggle-drawer"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-700/80 bg-slate-900 text-slate-200 hover:bg-slate-800 transition-colors"
+        >
+          Hide Code Drawer
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: 9:16 Live Preview Stage + Controls -->
+      <section id="stage-col" class="lg:col-span-6 flex flex-col gap-3">
+        <!-- Canvas Frame -->
+        <div class="relative mx-auto w-full max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-slate-700/80 bg-[#050608] shadow-2xl shadow-black/60">
+          <canvas id="film-canvas" width="1080" height="1920" class="w-full h-full block"></canvas>
+          <div id="stillness-badge" class="hidden absolute top-3 right-3 px-2 py-0.5 rounded bg-black/75 border border-slate-600/70 text-[10px] font-mono uppercase tracking-wider text-slate-300">
+            Dead Stillness
+          </div>
+        </div>
+
+        <!-- Transport & Scrubber Panel -->
+        <div class="rounded-xl bg-[#0e141e] border border-slate-800/90 p-3.5 space-y-3">
+          <!-- Active Act Info -->
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="act-dot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-amber-400"></span>
+              <span id="act-label" class="font-medium text-slate-100 truncate">Act 1 — Naked Warmth</span>
+            </div>
+            <div class="font-mono text-slate-300 shrink-0">
+              <span id="frame-readout">f 000</span><span class="text-slate-500"> / 539</span>
+              <span class="mx-1.5 text-slate-600">|</span>
+              <span id="time-readout">0.00s</span>
+            </div>
+          </div>
+
+          <!-- 5-Act Segmented Color Bar (Clickable Jump Targets) -->
+          <div>
+            <div class="flex h-3 rounded-md overflow-hidden border border-slate-700/60" id="act-bar" role="group" aria-label="Jump to Act">
+              <button type="button" data-start="0" title="Act 1: Naked Warmth (0–90)" class="act-seg h-full transition-opacity hover:opacity-100 opacity-90" style="width:16.67%; background:#ffb347;"></button>
+              <button type="button" data-start="90" title="Act 2: Somatic Pressure (90–195)" class="act-seg h-full transition-opacity hover:opacity-100 opacity-80" style="width:19.44%; background:#7d8ea6;"></button>
+              <button type="button" data-start="195" title="Act 3: Glass Cage & Clockwork (195–300)" class="act-seg h-full transition-opacity hover:opacity-100 opacity-80" style="width:19.44%; background:#4e6c8c;"></button>
+              <button type="button" data-start="300" title="Act 4A: 31 Converging Doors (300–355)" class="act-seg h-full transition-opacity hover:opacity-100 opacity-85" style="width:10.19%; background:#ff2e4c;"></button>
+              <button type="button" data-start="355" title="Act 4B: 20-Frame Dead Stillness (355–375)" class="act-seg h-full transition-opacity hover:opacity-100 opacity-95" style="width:3.70%; background:#1f242c;"></button>
+              <button type="button" data-start="375" title="Act 5: Paradox Pulse & Sanctuary (375–540)" class="act-seg h-full transition-opacity hover:opacity-100 opacity-90" style="width:30.56%; background:#f5c576;"></button>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+              <span>0s</span>
+              <span>3.0s</span>
+              <span>6.5s</span>
+              <span>10.0s</span>
+              <span>12.5s</span>
+              <span>18.0s</span>
+            </div>
+          </div>
+
+          <!-- Frame Scrubber -->
+          <input
+            id="frame-scrubber"
+            type="range"
+            min="0"
+            max="539"
+            step="1"
+            value="0"
+            aria-label="Frame Scrubber"
+            class="scrubber w-full"
+          />
+
+          <!-- Transport Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-play" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-semibold text-xs hover:bg-amber-300 transition-colors">
+                Play
+              </button>
+              <button id="btn-prev" type="button" title="Previous frame (←)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono hover:bg-slate-700 transition-colors">
+                −1
+              </button>
+              <button id="btn-next" type="button" title="Next frame (→)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono hover:bg-slate-700 transition-colors">
+                +1
+              </button>
+              <button id="btn-replay" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs hover:bg-slate-700 transition-colors">
+                Restart
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-500">Speed</span>
+              <select id="speed-select" aria-label="Playback Speed" class="rounded-md bg-slate-900 border border-slate-700 text-xs text-slate-200 px-2 py-1 font-mono">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Copyable TSX & Prompt Drawer -->
+      <section id="code-drawer" class="lg:col-span-6 rounded-xl bg-[#0e141e] border border-slate-800/90 overflow-hidden flex flex-col">
+        <!-- Drawer Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-[#0b1018] border-b border-slate-800">
+          <div class="flex items-center gap-1" role="tablist" aria-label="Source Files">
+            <button type="button" data-tab="film" class="code-tab px-2.5 py-1.5 text-xs font-mono rounded-md bg-amber-400/15 text-amber-300 border border-amber-400/35">
+              UnifiedFiveActFilm.tsx
+            </button>
+            <button type="button" data-tab="root" class="code-tab px-2.5 py-1.5 text-xs font-mono rounded-md text-slate-400 border border-transparent hover:text-slate-200">
+              Root.tsx
+            </button>
+            <button type="button" data-tab="prompt" class="code-tab px-2.5 py-1.5 text-xs font-mono rounded-md text-slate-400 border border-transparent hover:text-slate-200">
+              github-copilot-prompt.md
+            </button>
+          </div>
+
+          <button id="btn-copy-code" type="button" class="px-3 py-1.5 rounded-md bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-700 transition-colors">
+            Copy
+          </button>
+        </div>
+
+        <!-- Code Area -->
+        <pre id="code-output" class="code-view p-4 text-[11.5px] leading-relaxed text-slate-300 bg-[#0a0e15] overflow-auto max-h-[620px] m-0"><code></code></pre>
+
+        <!-- Compact Legend -->
+        <div class="px-4 py-2.5 border-t border-slate-800/80 bg-[#0b1018] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>Space: Play/Pause · ←/→: Step frame</span>
+          <span class="font-mono text-slate-500">Zero external assets</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 hidden px-3.5 py-2 rounded-lg bg-slate-900 border border-amber-400/50 text-xs font-medium text-amber-200 shadow-lg">
+    Copied to clipboard
+  </div>
+
+  <script>
+    const CODE_FILES = {"film": "import React, { useMemo } from \"react\";\nimport {\n  AbsoluteFill,\n  interpolate,\n  useCurrentFrame,\n  useVideoConfig,\n} from \"remotion\";\n\nexport type FilmVariant = \"tokenpocket\" | \"transit\";\n\nexport interface UnifiedFiveActFilmProps {\n  variant: FilmVariant;\n  customEndMark?: React.ReactNode;\n}\n\nconst WIDTH = 1080;\nconst HEIGHT = 1920;\nconst CX = WIDTH / 2;\nconst CY = HEIGHT / 2;\nconst TOTAL_FRAMES = 540;\nconst DOOR_COUNT = 31;\nconst PARTICLE_COUNT = 96;\n\nfunction clamp01(value: number): number {\n  return Math.max(0, Math.min(1, value));\n}\n\nfunction lerp(a: number, b: number, t: number): number {\n  return a + (b - a) * t;\n}\n\nfunction easeOutCubic(t: number): number {\n  const u = clamp01(t);\n  return 1 - Math.pow(1 - u, 3);\n}\n\nfunction easeInOutCubic(t: number): number {\n  const u = clamp01(t);\n  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;\n}\n\nfunction heavyDampedSpring(t: number): number {\n  const u = clamp01(t);\n  if (u === 0) return 0;\n  if (u === 1) return 1;\n  return 1 - Math.exp(-8.5 * u) * Math.cos(14 * u);\n}\n\nfunction hash01(seed: number): number {\n  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;\n  return x - Math.floor(x);\n}\n\nfunction hexToRgb(hex: string): [number, number, number] {\n  const clean = hex.replace(\"#\", \"\");\n  const n = parseInt(clean, 16);\n  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];\n}\n\nfunction lerpHex(a: string, b: string, t: number): string {\n  const u = clamp01(t);\n  const [ar, ag, ab] = hexToRgb(a);\n  const [br, bg, bb] = hexToRgb(b);\n  const r = Math.round(lerp(ar, br, u));\n  const g = Math.round(lerp(ag, bg, u));\n  const bl = Math.round(lerp(ab, bb, u));\n  return `rgb(${r}, ${g}, ${bl})`;\n}\n\nfunction buildOrganicMembranePath(\n  cx: number,\n  cy: number,\n  baseRadius: number,\n  phase: number,\n  asymmetry: number,\n  layerIndex: number\n): string {\n  const segments = 64;\n  const pts: Array<{ x: number; y: number }> = [];\n  for (let i = 0; i < segments; i++) {\n    const theta = (i / segments) * Math.PI * 2;\n    const w1 = Math.sin(theta * 3 + phase + layerIndex * 1.1) * 0.11;\n    const w2 = Math.cos(theta * 5 - phase * 1.35 + layerIndex * 0.7) * 0.075;\n    const w3 = Math.sin(theta * 7 + phase * 0.8 + layerIndex * 1.9) * 0.045;\n    const pinch =\n      -Math.abs(Math.sin(theta * 2 + phase * 0.55 + layerIndex * 0.4)) *\n      0.16 *\n      asymmetry;\n    const r = baseRadius * (1 + asymmetry * (w1 + w2 + w3) + pinch);\n    const sx = 1 + 0.08 * asymmetry * Math.sin(phase * 0.9 + layerIndex);\n    const sy = 1 - 0.1 * asymmetry * Math.cos(phase * 0.8 + layerIndex);\n    pts.push({\n      x: cx + Math.cos(theta) * r * sx,\n      y: cy + Math.sin(theta) * r * sy,\n    });\n  }\n\n  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;\n  for (let i = 0; i < segments; i++) {\n    const p1 = pts[i];\n    const p2 = pts[(i + 1) % segments];\n    const mx = ((p1.x + p2.x) * 0.5).toFixed(1);\n    const my = ((p1.y + p2.y) * 0.5).toFixed(1);\n    d += ` Q ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} ${mx} ${my}`;\n  }\n  return `${d} Z`;\n}\n\nfunction buildHeartbeatPath(progress: number): { d: string; length: number } {\n  const startX = 110;\n  const endX = 970;\n  const baseY = 1265;\n  const width = endX - startX;\n  const steps = 120;\n  let d = \"\";\n  let totalLen = 0;\n  let prevX = startX;\n  let prevY = baseY;\n\n  for (let i = 0; i <= steps; i++) {\n    const u = i / steps;\n    const x = startX + u * width;\n\n    // Deterministic escalating choking heartbeat spikes\n    let spike = 0;\n    const beats = [0.16, 0.34, 0.49, 0.61, 0.72, 0.81, 0.89, 0.95];\n    for (let b = 0; b < beats.length; b++) {\n      const dist = u - beats[b];\n      const amp = 42 + b * 17 + progress * 24;\n      const sharp = Math.exp(-Math.pow(dist / 0.012, 2)) * -amp;\n      const drop =\n        Math.exp(-Math.pow((dist - 0.014) / 0.01, 2)) * (amp * 0.58);\n      const pre =\n        Math.exp(-Math.pow((dist + 0.015) / 0.01, 2)) * (amp * 0.24);\n      spike += sharp + drop + pre;\n    }\n\n    const tremor =\n      (Math.sin(u * 95 + progress * 28) * 5 +\n        Math.cos(u * 170 - progress * 21) * 3) *\n      (0.35 + 0.65 * progress);\n\n    const y = baseY + spike + tremor;\n    if (i === 0) {\n      d = `M ${x.toFixed(1)} ${y.toFixed(1)}`;\n    } else {\n      d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;\n      totalLen += Math.hypot(x - prevX, y - prevY);\n    }\n    prevX = x;\n    prevY = y;\n  }\n\n  return { d, length: Math.max(1, totalLen) };\n}\n\ninterface DustParticle {\n  angle: number;\n  speed: number;\n  radius: number;\n  driftY: number;\n  delay: number;\n  warm: boolean;\n}\n\nconst DEFAULT_END_MARK = (variant: FilmVariant): React.ReactNode => {\n  if (variant === \"transit\") {\n    return (\n      <g>\n        <path\n          d=\"M 484 1406 L 484 1346 A 56 56 0 0 1 596 1346 L 596 1406\"\n          fill=\"none\"\n          stroke=\"#ffd28a\"\n          strokeWidth={3.5}\n          strokeLinecap=\"round\"\n        />\n        <line\n          x1={506}\n          y1={1390}\n          x2={574}\n          y2={1390}\n          stroke=\"#ffb347\"\n          strokeWidth={2.5}\n          strokeLinecap=\"round\"\n          opacity={0.9}\n        />\n        <line\n          x1={520}\n          y1={1406}\n          x2={560}\n          y2={1406}\n          stroke=\"#ffb347\"\n          strokeWidth={2}\n          strokeLinecap=\"round\"\n          opacity={0.55}\n        />\n        <circle cx={540} cy={1346} r={7} fill=\"#fff3d1\" opacity={0.95} />\n      <\/g>\n    );\n  }\n\n  return (\n    <g>\n      <path\n        d=\"M 540 1296 L 592 1318 L 592 1364 C 592 1396 568 1418 540 1428 C 512 1418 488 1396 488 1364 L 488 1318 Z\"\n        fill=\"none\"\n        stroke=\"#ffd28a\"\n        strokeWidth={3.2}\n        strokeLinejoin=\"round\"\n      />\n      <path\n        d=\"M 540 1326 L 560 1354 L 540 1384 L 520 1354 Z\"\n        fill=\"#ffb347\"\n        fillOpacity={0.22}\n        stroke=\"#fff3d1\"\n        strokeWidth={2}\n        strokeLinejoin=\"round\"\n      />\n    <\/g>\n  );\n};\n\nexport const UnifiedFiveActFilm: React.FC<UnifiedFiveActFilmProps> = ({\n  variant,\n  customEndMark,\n}) => {\n  const rawFrame = useCurrentFrame();\n  const { fps } = useVideoConfig();\n\n  const frame = Math.max(0, Math.min(TOTAL_FRAMES - 1, rawFrame));\n  const isDeadStillness = frame >= 355 && frame < 375;\n  const f = isDeadStillness ? 355 : frame;\n  const t = f / fps;\n\n  // Deterministic particle table for Act 5 collapse dust\n  const particles = useMemo<DustParticle[]>(() => {\n    const arr: DustParticle[] = [];\n    for (let i = 0; i < PARTICLE_COUNT; i++) {\n      arr.push({\n        angle: (i / PARTICLE_COUNT) * Math.PI * 2 + (hash01(i * 3.1) - 0.5) * 0.28,\n        speed: 180 + hash01(i * 7.7) * 580,\n        radius: 1.8 + hash01(i * 11.3) * 4.4,\n        driftY: -30 - hash01(i * 19.9) * 90,\n        delay: hash01(i * 29.3) * 0.14,\n        warm: hash01(i * 41.7) > 0.32,\n      });\n    }\n    return arr;\n  }, []);\n\n  // Act progress values\n  const p2 = clamp01((f - 90) / 105); // 90..195\n  const p3 = clamp01((f - 195) / 105); // 195..300\n  const p4 = clamp01((f - 300) / 55); // 300..355\n  const p5 = clamp01((frame - 375) / 165); // 375..540\n  const t5 = Math.max(0, (frame - 375) / fps);\n\n  // Camera zoom & micro-shake\n  let zoom = 1;\n  let shakeX = 0;\n  let shakeY = 0;\n\n  if (f >= 195 && f < 300) {\n    zoom = lerp(1.0, 1.18, easeInOutCubic(p3));\n    const amp = (1.5 + p3 * 8.5) * (0.4 + 0.6 * Math.abs(Math.sin(f * 0.7)));\n    shakeX = (Math.sin(f * 19.3) + Math.cos(f * 7.1) * 0.6) * amp;\n    shakeY = (Math.cos(f * 23.7) + Math.sin(f * 11.3) * 0.5) * amp;\n  } else if (f >= 300 && f < 375) {\n    zoom = 1.18;\n    if (!isDeadStillness) {\n      const amp = 7 + p4 * 11;\n      shakeX = Math.sin(f * 29.1) * amp;\n      shakeY = Math.cos(f * 31.7) * amp;\n    }\n  } else if (frame >= 375) {\n    zoom = lerp(1.18, 1.0, easeOutCubic(clamp01((frame - 375) / 68)));\n  }\n\n  // Background color arc\n  let bgCenter = \"#050608\";\n  let bgEdge = \"#020304\";\n\n  if (frame >= 90 && frame < 195) {\n    bgCenter = lerpHex(\"#050608\", \"#0a111a\", p2);\n    bgEdge = lerpHex(\"#020304\", \"#04060a\", p2);\n  } else if (frame >= 195 && frame < 300) {\n    bgCenter = lerpHex(\"#0a111a\", \"#0d131d\", p3);\n    bgEdge = \"#030407\";\n  } else if (frame >= 300 && frame < 355) {\n    const strobe = Math.sin(f * 2.15) > 0.68 ? 0.14 : 0;\n    bgCenter = lerpHex(\"#0d131d\", \"#1c2838\", strobe);\n    bgEdge = lerpHex(\"#030407\", \"#1a060a\", p4 * 0.6);\n  } else if (isDeadStillness) {\n    bgCenter = \"#050607\";\n    bgEdge = \"#020203\";\n  } else if (frame >= 375) {\n    const warmIn = easeOutCubic(clamp01((frame - 380) / 72));\n    bgCenter = lerpHex(\"#101722\", \"#142030\", warmIn);\n    bgEdge = lerpHex(\"#050608\", \"#0b121c\", warmIn);\n  }\n\n  // Orb position, radius, color, opacity\n  let orbCx = CX;\n  let orbCy = CY;\n  let orbR = 68;\n  let haloR = 265;\n  let orbCore = \"#fff3d1\";\n  let orbMid = \"#ffb347\";\n  let orbOuter = \"#e57b1b\";\n  let orbOpacity = 1;\n\n  if (frame < 90) {\n    const breath = 0.5 + 0.5 * Math.sin(t * 2.1);\n    orbR = 62 + breath * 14;\n    haloR = 235 + breath * 75;\n  } else if (frame < 195) {\n    const beat = 0.5 + 0.5 * Math.sin(t * (3.6 + p2 * 5.2));\n    orbR = lerp(66, 46, p2) + beat * lerp(12, 6, p2);\n    haloR = lerp(255, 165, p2) + beat * 35;\n    orbMid = lerpHex(\"#ffb347\", \"#d97a4a\", p2);\n    orbOuter = lerpHex(\"#e57b1b\", \"#6c4f69\", p2);\n  } else if (frame < 300) {\n    const tight = 0.5 + 0.5 * Math.sin(t * 9.5);\n    orbR = lerp(46, 33, p3) + tight * 4;\n    haloR = lerp(165, 120, p3);\n    orbMid = lerpHex(\"#d97a4a\", \"#c95b4e\", p3);\n    orbOuter = lerpHex(\"#6c4f69\", \"#4f2230\", p3);\n  } else if (frame < 375) {\n    if (isDeadStillness) {\n      orbR = 14;\n      haloR = 46;\n      orbCore = \"#8f949c\";\n      orbMid = \"#4d525a\";\n      orbOuter = \"#181a1f\";\n      orbOpacity = 0.55;\n    } else {\n      orbR = lerp(33, 18, p4);\n      haloR = lerp(120, 68, p4);\n      orbMid = lerpHex(\"#c95b4e\", \"#87a4c2\", p4 * 0.55);\n      orbOuter = lerpHex(\"#4f2230\", \"#ff2e4c\", p4 * 0.45);\n    }\n  } else {\n    // Act 5: Calm 4-second breathing sanctuary orb\n    const rise = easeOutCubic(clamp01((frame - 375) / 62));\n    orbCy = lerp(CY, 885, rise);\n    const slowBreath = 0.5 + 0.5 * Math.sin((t5 * Math.PI * 2) / 4.0);\n    orbR = lerp(28, 72, rise) + slowBreath * 12;\n    haloR = lerp(110, 310, rise) + slowBreath * 55;\n    orbCore = \"#fff6de\";\n    orbMid = \"#ffb347\";\n    orbOuter = \"#d97a22\";\n    orbOpacity = 1;\n  }\n\n  // Act 2 Organic membrane + heartbeat line\n  const membraneVisible = frame >= 88 && frame < 375;\n  const membraneFadeOut = frame >= 195 ? 1 - clamp01((frame - 195) / 40) : 1;\n  const membraneOpacity =\n    membraneVisible && !isDeadStillness\n      ? clamp01((frame - 88) / 28) * membraneFadeOut\n      : 0;\n  const membraneRadius = lerp(470, 128, easeInOutCubic(p2));\n  const membranePhase = (f - 90) * 0.055;\n  const membraneColor = lerpHex(\"#c89d6b\", \"#5d7fa3\", p2);\n\n  const heartbeat = buildHeartbeatPath(p2);\n  const hbVisible = frame >= 98 && frame < 235;\n  const hbDraw = clamp01((frame - 98) / 86);\n  const hbFade = frame >= 195 ? 1 - clamp01((frame - 195) / 40) : 1;\n  const hbOpacity = hbVisible ? hbFade * 0.92 : 0;\n  const hbColor = lerpHex(\"#e6a15c\", \"#6f9ec9\", p2 * 0.72);\n  const hbAccent = p2 > 0.62 ? \"#ff2e4c\" : hbColor;\n\n  // Act 3 Glass/steel walls + mechanical clockwork + lock socket\n  const act3Opacity =\n    frame >= 195 && frame < 375\n      ? isDeadStillness\n        ? 0.14\n        : frame >= 300\n        ? 1 - clamp01((frame - 300) / 38)\n        : 1\n      : 0;\n\n  const slamTop = heavyDampedSpring((f - 195) / 26);\n  const slamRight = heavyDampedSpring((f - 203) / 26);\n  const slamBottom = heavyDampedSpring((f - 211) / 26);\n  const slamLeft = heavyDampedSpring((f - 219) / 26);\n\n  const cageHalfW = lerp(520, 292, p3);\n  const cageHalfH = lerp(640, 318, p3);\n  const topY = lerp(-80, CY - cageHalfH, slamTop);\n  const bottomY = lerp(HEIGHT + 80, CY + cageHalfH, slamBottom);\n  const leftX = lerp(-80, CX - cageHalfW, slamLeft);\n  const rightX = lerp(WIDTH + 80, CX + cageHalfW, slamRight);\n\n  // Hard stepped rotation — ZERO smooth easing\n  const tickStep = Math.floor(Math.max(0, f - 195) / 5);\n  const tickAngleDeg = (tickStep % 12) * 30;\n  const ringCx = CX - 188;\n  const ringCy = CY;\n\n  // Hollow crimson-pulsing lock socket\n  const socketCx = CX + 188;\n  const socketCy = CY;\n  const socketPulse = 0.55 + 0.45 * Math.sin(f * 0.34);\n  const transitCursorOn = Math.floor(f / 4) % 2 === 0;\n\n  // Act 4 — 31 converging doorway/frame rectangles\n  const doorsVisible = frame >= 300 && frame < 375;\n  const doorPhase = p4 * 1.85;\n\n  // Act 5 — Paradox pulse shockwave + horizon + end mark\n  const shockwaveP = clamp01((frame - 375) / 52);\n  const shockwaveR = 14 + easeOutCubic(shockwaveP) * 1650;\n  const shockwaveOpacity = frame >= 375 && frame < 435 ? 1 - shockwaveP : 0;\n\n  const horizonIn = easeOutCubic(clamp01((frame - 392) / 68));\n  const horizonY = 1135;\n  const endMarkOpacity = interpolate(frame, [415, 478], [0, 1], {\n    extrapolateLeft: \"clamp\",\n    extrapolateRight: \"clamp\",\n  });\n\n  // Crimson vignette for Act 3/4 suffocation\n  let crimsonVig = 0;\n  if (frame >= 195 && frame < 300) {\n    crimsonVig = p3 * 0.24 * (0.65 + 0.35 * Math.sin(f * 0.28));\n  } else if (frame >= 300 && frame < 355) {\n    crimsonVig = 0.3 + p4 * 0.38 * (0.7 + 0.3 * Math.sin(f * 1.4));\n  }\n\n  return (\n    <AbsoluteFill\n      style={{\n        backgroundColor: \"#050608\",\n        overflow: \"hidden\",\n      }}\n    >\n      <svg\n        width={WIDTH}\n        height={HEIGHT}\n        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}\n        xmlns=\"http://www.w3.org/2000/svg\"\n      >\n        <defs>\n          <radialGradient id=\"bgGrad\" cx=\"50%\" cy=\"50%\" r=\"72%\">\n            <stop offset=\"0%\" stopColor={bgCenter} />\n            <stop offset=\"100%\" stopColor={bgEdge} />\n          <\/radialGradient>\n\n          <radialGradient id=\"orbHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n            <stop offset=\"0%\" stopColor={orbCore} stopOpacity={0.95} />\n            <stop offset=\"22%\" stopColor={orbMid} stopOpacity={0.55} />\n            <stop offset=\"56%\" stopColor={orbOuter} stopOpacity={0.18} />\n            <stop offset=\"100%\" stopColor={orbOuter} stopOpacity={0} />\n          <\/radialGradient>\n\n          <radialGradient id=\"orbCoreGrad\" cx=\"42%\" cy=\"38%\" r=\"60%\">\n            <stop offset=\"0%\" stopColor={orbCore} />\n            <stop offset=\"55%\" stopColor={orbMid} />\n            <stop offset=\"100%\" stopColor={orbOuter} />\n          <\/radialGradient>\n\n          <radialGradient id=\"crimsonVignette\" cx=\"50%\" cy=\"50%\" r=\"65%\">\n            <stop offset=\"52%\" stopColor=\"#ff2e4c\" stopOpacity={0} />\n            <stop offset=\"100%\" stopColor=\"#ff2e4c\" stopOpacity={crimsonVig} />\n          <\/radialGradient>\n\n          <linearGradient id=\"glassWallTop\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\">\n            <stop offset=\"0%\" stopColor=\"#121a24\" stopOpacity={0.96} />\n            <stop offset=\"86%\" stopColor=\"#28394d\" stopOpacity={0.72} />\n            <stop offset=\"100%\" stopColor=\"#8eb0cf\" stopOpacity={0.65} />\n          <\/linearGradient>\n\n          <linearGradient id=\"glassWallLeft\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\">\n            <stop offset=\"0%\" stopColor=\"#101720\" stopOpacity={0.96} />\n            <stop offset=\"86%\" stopColor=\"#25364a\" stopOpacity={0.72} />\n            <stop offset=\"100%\" stopColor=\"#89abc9\" stopOpacity={0.6} />\n          <\/linearGradient>\n\n          <linearGradient id=\"horizonGlow\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\">\n            <stop offset=\"0%\" stopColor=\"#ffb347\" stopOpacity={0} />\n            <stop offset=\"18%\" stopColor=\"#ffb347\" stopOpacity={0.45} />\n            <stop offset=\"50%\" stopColor=\"#fff4d4\" stopOpacity={0.98} />\n            <stop offset=\"82%\" stopColor=\"#ffb347\" stopOpacity={0.45} />\n            <stop offset=\"100%\" stopColor=\"#ffb347\" stopOpacity={0} />\n          <\/linearGradient>\n\n          <linearGradient id=\"horizonBloom\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\">\n            <stop offset=\"0%\" stopColor=\"#ffb347\" stopOpacity={0} />\n            <stop offset=\"52%\" stopColor=\"#ffb347\" stopOpacity={0.22 * horizonIn} />\n            <stop offset=\"100%\" stopColor=\"#ffb347\" stopOpacity={0} />\n          <\/linearGradient>\n\n          <filter id=\"softBlur\" x=\"-40%\" y=\"-40%\" width=\"180%\" height=\"180%\">\n            <feGaussianBlur stdDeviation=\"12\" />\n          <\/filter>\n        <\/defs>\n\n        {/* Background */}\n        <rect width={WIDTH} height={HEIGHT} fill=\"url(#bgGrad)\" />\n\n        {/* Sanctuary horizon atmospheric bloom (Act 5) */}\n        {horizonIn > 0 && (\n          <g>\n            <rect\n              x={0}\n              y={horizonY - 260}\n              width={WIDTH}\n              height={420}\n              fill=\"url(#horizonBloom)\"\n            />\n            <rect\n              x={0}\n              y={horizonY - 4}\n              width={WIDTH}\n              height={8}\n              fill=\"url(#horizonGlow)\"\n              opacity={horizonIn * 0.5}\n              filter=\"url(#softBlur)\"\n            />\n            <line\n              x1={lerp(CX, 0, horizonIn)}\n              y1={horizonY}\n              x2={lerp(CX, WIDTH, horizonIn)}\n              y2={horizonY}\n              stroke=\"url(#horizonGlow)\"\n              strokeWidth={2.5}\n              opacity={horizonIn}\n            />\n          <\/g>\n        )}\n\n        {/* Camera Rig Group */}\n        <g\n          transform={`translate(${CX + shakeX}, ${CY + shakeY}) scale(${zoom}) translate(${-CX}, ${-CY})`}\n        >\n          {/* Act 4: 31 Nested Converging Doorway Rectangles */}\n          {doorsVisible && (\n            <g>\n              {Array.from({ length: DOOR_COUNT }, (_, i) => {\n                const raw = (i / DOOR_COUNT + doorPhase) % 1;\n                const depth = Math.pow(raw, 2.3);\n                const doorW = lerp(34, 1320, depth);\n                const doorH = doorW * 1.62;\n                const x = CX - doorW / 2;\n                const y = CY - doorH / 2;\n                const strobe =\n                  Math.sin(f * 1.6 + i * 0.9) > 0.58 ? 0.26 : 0;\n                const strokeColor = isDeadStillness\n                  ? \"#666b73\"\n                  : i % 5 === 0\n                  ? \"#ff2e4c\"\n                  : \"#5c7a99\";\n                const strokeAlpha = isDeadStillness\n                  ? 0.14 + depth * 0.14\n                  : (0.16 + depth * 0.58 + strobe) * (0.45 + p4 * 0.55);\n\n                return (\n                  <g key={i}>\n                    <rect\n                      x={x}\n                      y={y}\n                      width={doorW}\n                      height={doorH}\n                      fill=\"none\"\n                      stroke={strokeColor}\n                      strokeWidth={1.2 + depth * 4.2}\n                      opacity={clamp01(strokeAlpha)}\n                    />\n                    {depth > 0.18 && !isDeadStillness && (\n                      <rect\n                        x={x + doorW * 0.045}\n                        y={y + doorH * 0.032}\n                        width={doorW * 0.91}\n                        height={doorH * 0.936}\n                        fill=\"none\"\n                        stroke=\"#8faecc\"\n                        strokeWidth={0.8 + depth * 1.1}\n                        opacity={clamp01(depth * 0.26)}\n                      />\n                    )}\n                  <\/g>\n                );\n              })}\n            <\/g>\n          )}\n\n          {/* Act 2: Organic Translucent Somatic Membrane */}\n          {membraneOpacity > 0.005 && (\n            <g opacity={membraneOpacity}>\n              {[0, 1, 2].map((layer) => (\n                <path\n                  key={layer}\n                  d={buildOrganicMembranePath(\n                    CX,\n                    CY,\n                    membraneRadius + layer * 34,\n                    membranePhase * (1 + layer * 0.15),\n                    0.22 + p2 * 0.78,\n                    layer\n                  )}\n                  fill={membraneColor}\n                  fillOpacity={0.08 + (2 - layer) * 0.04}\n                  stroke={membraneColor}\n                  strokeWidth={2.2 + (2 - layer) * 1.1}\n                  strokeOpacity={0.34 + p2 * 0.34}\n                />\n              ))}\n            <\/g>\n          )}\n\n          {/* Act 2: Jagged Choking Heartbeat Line */}\n          {hbOpacity > 0.005 && (\n            <path\n              d={heartbeat.d}\n              fill=\"none\"\n              stroke={hbAccent}\n              strokeWidth={3.4}\n              strokeLinecap=\"round\"\n              strokeLinejoin=\"round\"\n              strokeDasharray={heartbeat.length}\n              strokeDashoffset={heartbeat.length * (1 - hbDraw)}\n              opacity={hbOpacity}\n            />\n          )}\n\n          {/* Act 3: Claustrophobic Glass/Steel Polygon Cage */}\n          {act3Opacity > 0.005 && (\n            <g opacity={act3Opacity}>\n              {/* Top slamming polygon wall */}\n              <polygon\n                points={`-120,-120 ${WIDTH + 120},-120 ${rightX + 90},${topY} ${leftX - 90},${topY}`}\n                fill=\"url(#glassWallTop)\"\n                stroke=\"#8eb0cf\"\n                strokeWidth={2.5}\n              />\n              {/* Bottom slamming polygon wall */}\n              <polygon\n                points={`${leftX - 90},${bottomY} ${rightX + 90},${bottomY} ${WIDTH + 120},${HEIGHT + 120} -120,${HEIGHT + 120}`}\n                fill=\"url(#glassWallTop)\"\n                stroke=\"#8eb0cf\"\n                strokeWidth={2.5}\n              />\n              {/* Left slamming polygon wall */}\n              <polygon\n                points={`-120,-120 ${leftX},${topY - 90} ${leftX},${bottomY + 90} -120,${HEIGHT + 120}`}\n                fill=\"url(#glassWallLeft)\"\n                stroke=\"#7da0c0\"\n                strokeWidth={2.5}\n              />\n              {/* Right slamming polygon wall */}\n              <polygon\n                points={`${rightX},${topY - 90} ${WIDTH + 120},-120 ${WIDTH + 120},${HEIGHT + 120} ${rightX},${bottomY + 90}`}\n                fill=\"url(#glassWallLeft)\"\n                stroke=\"#7da0c0\"\n                strokeWidth={2.5}\n              />\n\n              {/* Inner glass seam frame */}\n              <rect\n                x={leftX}\n                y={topY}\n                width={Math.max(10, rightX - leftX)}\n                height={Math.max(10, bottomY - topY)}\n                fill=\"none\"\n                stroke=\"#a3c4e0\"\n                strokeWidth={2}\n                opacity={0.55}\n              />\n\n              {/* Mechanical Ticking Ring (Hard Stepped Rotation) */}\n              <g transform={`translate(${ringCx}, ${ringCy})`}>\n                <circle\n                  cx={0}\n                  cy={0}\n                  r={72}\n                  fill=\"rgba(8, 12, 18, 0.72)\"\n                  stroke=\"#7f9cb8\"\n                  strokeWidth={2.5}\n                />\n                <circle\n                  cx={0}\n                  cy={0}\n                  r={54}\n                  fill=\"none\"\n                  stroke=\"#3b5066\"\n                  strokeWidth={1.5}\n                  strokeDasharray=\"6 6\"\n                />\n                {Array.from({ length: 12 }, (_, k) => {\n                  const a = (k / 12) * Math.PI * 2;\n                  const x1 = Math.cos(a) * 58;\n                  const y1 = Math.sin(a) * 58;\n                  const x2 = Math.cos(a) * 69;\n                  const y2 = Math.sin(a) * 69;\n                  return (\n                    <line\n                      key={k}\n                      x1={x1}\n                      y1={y1}\n                      x2={x2}\n                      y2={y2}\n                      stroke={k % 3 === 0 ? \"#c6d9ea\" : \"#5e7994\"}\n                      strokeWidth={k % 3 === 0 ? 3 : 1.5}\n                    />\n                  );\n                })}\n                <g transform={`rotate(${tickAngleDeg})`}>\n                  <line\n                    x1={0}\n                    y1={10}\n                    x2={0}\n                    y2={-52}\n                    stroke=\"#eef4fa\"\n                    strokeWidth={3.5}\n                    strokeLinecap=\"square\"\n                  />\n                  <rect x={-3} y={-55} width={6} height={6} fill=\"#ff2e4c\" />\n                <\/g>\n                <circle cx={0} cy={0} r={5} fill=\"#c6d9ea\" />\n              <\/g>\n\n              {/* Hollow Crimson-Pulsing Lock Socket */}\n              <g transform={`translate(${socketCx}, ${socketCy})`}>\n                <circle\n                  cx={0}\n                  cy={0}\n                  r={70}\n                  fill=\"#030406\"\n                  stroke=\"#ff2e4c\"\n                  strokeWidth={3}\n                  opacity={0.55 + socketPulse * 0.45}\n                />\n                <circle\n                  cx={0}\n                  cy={0}\n                  r={56}\n                  fill=\"none\"\n                  stroke=\"#ff2e4c\"\n                  strokeWidth={1.2}\n                  opacity={0.35 + socketPulse * 0.4}\n                />\n                {variant === \"tokenpocket\" ? (\n                  <g>\n                    <circle\n                      cx={0}\n                      cy={-11}\n                      r={16}\n                      fill=\"#030406\"\n                      stroke=\"#ff2e4c\"\n                      strokeWidth={2.6}\n                      opacity={0.7 + socketPulse * 0.3}\n                    />\n                    <polygon\n                      points=\"-7,-2 7,-2 11,30 -11,30\"\n                      fill=\"#030406\"\n                      stroke=\"#ff2e4c\"\n                      strokeWidth={2.6}\n                      strokeLinejoin=\"miter\"\n                      opacity={0.7 + socketPulse * 0.3}\n                    />\n                  <\/g>\n                ) : (\n                  <g>\n                    <rect\n                      x={-34}\n                      y={-22}\n                      width={68}\n                      height={44}\n                      rx={4}\n                      fill=\"#030406\"\n                      stroke=\"#ff2e4c\"\n                      strokeWidth={2.5}\n                      opacity={0.7 + socketPulse * 0.3}\n                    />\n                    <rect\n                      x={-4}\n                      y={-12}\n                      width={8}\n                      height={24}\n                      fill=\"#ff2e4c\"\n                      opacity={transitCursorOn ? 0.95 : 0.14}\n                    />\n                  <\/g>\n                )}\n              <\/g>\n            <\/g>\n          )}\n\n          {/* Core Orb (Always present across all 5 acts) */}\n          <g opacity={orbOpacity}>\n            <circle cx={orbCx} cy={orbCy} r={haloR} fill=\"url(#orbHalo)\" />\n            <circle cx={orbCx} cy={orbCy} r={orbR} fill=\"url(#orbCoreGrad)\" />\n          <\/g>\n\n          {/* Act 5: Golden-white shockwave pulse */}\n          {shockwaveOpacity > 0.005 && (\n            <g>\n              <circle\n                cx={CX}\n                cy={CY}\n                r={shockwaveR}\n                fill=\"none\"\n                stroke=\"#fff8e1\"\n                strokeWidth={lerp(28, 3, shockwaveP)}\n                opacity={shockwaveOpacity}\n              />\n              <circle\n                cx={CX}\n                cy={CY}\n                r={Math.max(0, shockwaveR - 36)}\n                fill=\"none\"\n                stroke=\"#ffb347\"\n                strokeWidth={lerp(18, 2, shockwaveP)}\n                opacity={shockwaveOpacity * 0.65}\n              />\n            <\/g>\n          )}\n\n          {/* Act 5: Collapsing dust particles */}\n          {frame >= 375 && (\n            <g>\n              {particles.map((pt, idx) => {\n                const localP = clamp01((p5 - pt.delay) / 0.85);\n                if (localP <= 0 || localP >= 1) return null;\n                const dist = easeOutCubic(localP) * pt.speed;\n                const px = CX + Math.cos(pt.angle) * dist;\n                const py = CY + Math.sin(pt.angle) * dist + pt.driftY * localP;\n                const alpha = Math.sin(localP * Math.PI) * 0.88;\n                return (\n                  <circle\n                    key={idx}\n                    cx={px}\n                    cy={py}\n                    r={pt.radius * (1 - localP * 0.45)}\n                    fill={pt.warm ? \"#ffd384\" : \"#9db8d4\"}\n                    opacity={alpha}\n                  />\n                );\n              })}\n            <\/g>\n          )}\n        <\/g>\n\n        {/* Crimson Suffocation Vignette (Act 3 & 4A) */}\n        {crimsonVig > 0.005 && (\n          <rect width={WIDTH} height={HEIGHT} fill=\"url(#crimsonVignette)\" />\n        )}\n\n        {/* Act 5: Clean Abstract Open-Portal / Shield Mark (or customEndMark swap) */}\n        {endMarkOpacity > 0.005 && (\n          <g opacity={endMarkOpacity}>\n            {customEndMark ? customEndMark : DEFAULT_END_MARK(variant)}\n          <\/g>\n        )}\n      <\/svg>\n    <\/AbsoluteFill>\n  );\n};\n", "root": "import React from \"react\";\nimport { Composition } from \"remotion\";\nimport { UnifiedFiveActFilm } from \"./UnifiedFiveActFilm\";\n\nexport const RemotionRoot: React.FC = () => {\n  return (\n    <>\n      <Composition\n        id=\"UnifiedFiveActTokenPocket\"\n        component={UnifiedFiveActFilm}\n        durationInFrames={540}\n        fps={30}\n        width={1080}\n        height={1920}\n        defaultProps={{\n          variant: \"tokenpocket\" as const,\n        }}\n      />\n      <Composition\n        id=\"UnifiedFiveActTransit\"\n        component={UnifiedFiveActFilm}\n        durationInFrames={540}\n        fps={30}\n        width={1080}\n        height={1920}\n        defaultProps={{\n          variant: \"transit\" as const,\n        }}\n      />\n    <\/>\n  );\n};\n", "prompt": "# GitHub Copilot / VS Code / Cursor Prompt — Unified 5-in-1 Silent Psychological Film\n\nCopy and paste the prompt below directly into Copilot Chat, Cursor Composer, or VS Code Agent mode inside your existing Remotion project:\n\n```text\nIntegrate the unified 5-in-1 silent psychological film (1080×1920, 30fps, 540 frames, zero text, zero audio, zero external assets) into this existing Remotion project without touching unrelated files.\n\nDo these exact steps:\n1. Detect the Remotion source folder (`src/remotion/` if it exists, otherwise `src/`).\n2. Add `UnifiedFiveActFilm.tsx` there verbatim. Keep it deterministic (`useCurrentFrame` only — no `Math.random()`, no `Date.now()`, no CSS transitions, no external assets).\n3. Update `Root.tsx` (or register inside the existing root component without removing existing compositions) to register two compositions:\n   - `UnifiedFiveActTokenPocket` (`width={1080}`, `height={1920}`, `fps={30}`, `durationInFrames={540}`, `defaultProps={{ variant: \"tokenpocket\" }}`)\n   - `UnifiedFiveActTransit` (`width={1080}`, `height={1920}`, `fps={30}`, `durationInFrames={540}`, `defaultProps={{ variant: \"transit\" }}`)\n4. Run TypeScript verification:\n   npx tsc --noEmit\n   Fix any strict-mode type errors without adding `any` or disabling checks.\n5. Render both silent MP4 files:\n   npx remotion render UnifiedFiveActTokenPocket out/unified-tokenpocket.mp4\n   npx remotion render UnifiedFiveActTransit out/unified-transit.mp4\n6. Verify both outputs with ffprobe (must report 1080x1920, 30fps, 18.0s duration, 540 frames, no audio stream):\n   ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of default=noprint_wrappers=1 out/unified-tokenpocket.mp4\n   ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of default=noprint_wrappers=1 out/unified-transit.mp4\n7. Report the exact file paths and ffprobe metrics. Do not modify unrelated files.\n```\n"};
+
+    // Exact Film Constants (synced 1:1 with UnifiedFiveActFilm.tsx)
+    const WIDTH = 1080;
+    const HEIGHT = 1920;
+    const CX = WIDTH / 2;
+    const CY = HEIGHT / 2;
+    const FPS = 30;
+    const TOTAL_FRAMES = 540;
+    const DOOR_COUNT = 31;
+    const PARTICLE_COUNT = 96;
+
+    const ACTS = [
+      { start: 0, end: 89, label: "Act 1 — Naked Warmth", color: "#ffb347" },
+      { start: 90, end: 194, label: "Act 2 — Organic Somatic Pressure", color: "#7d8ea6" },
+      { start: 195, end: 299, label: "Act 3 — Glass Cage & Clockwork", color: "#4e6c8c" },
+      { start: 300, end: 354, label: "Act 4A — 31 Converging Doors", color: "#ff2e4c" },
+      { start: 355, end: 374, label: "Act 4B — 20-Frame Dead Stillness", color: "#666b73" },
+      { start: 375, end: 539, label: "Act 5 — Paradox Pulse → Sanctuary", color: "#f5c576" },
+    ];
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function easeOutCubic(t) { const u = clamp01(t); return 1 - Math.pow(1 - u, 3); }
+    function easeInOutCubic(t) {
+      const u = clamp01(t);
+      return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    }
+    function heavyDampedSpring(t) {
+      const u = clamp01(t);
+      if (u === 0) return 0;
+      if (u === 1) return 1;
+      return 1 - Math.exp(-8.5 * u) * Math.cos(14 * u);
+    }
+    function hash01(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+    function hexToRgb(hex) {
+      const n = parseInt(hex.replace("#", ""), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function lerpHex(a, b, t) {
+      const u = clamp01(t);
+      const [ar, ag, ab] = hexToRgb(a);
+      const [br, bg, bb] = hexToRgb(b);
+      return `rgb(${Math.round(lerp(ar, br, u))}, ${Math.round(lerp(ag, bg, u))}, ${Math.round(lerp(ab, bb, u))})`;
+    }
+    function hexAlpha(hexOrRgb, alpha) {
+      if (hexOrRgb.startsWith("rgb(")) {
+        return hexOrRgb.replace("rgb(", "rgba(").replace(")", `, ${alpha})`);
+      }
+      const [r, g, b] = hexToRgb(hexOrRgb);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    const PARTICLES = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
+      angle: (i / PARTICLE_COUNT) * Math.PI * 2 + (hash01(i * 3.1) - 0.5) * 0.28,
+      speed: 180 + hash01(i * 7.7) * 580,
+      radius: 1.8 + hash01(i * 11.3) * 4.4,
+      driftY: -30 - hash01(i * 19.9) * 90,
+      delay: hash01(i * 29.3) * 0.14,
+      warm: hash01(i * 41.7) > 0.32,
+    }));
+
+    const canvas = document.getElementById("film-canvas");
+    const ctx = canvas.getContext("2d");
+
+    // UI Elements
+    const btnPlay = document.getElementById("btn-play");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnReplay = document.getElementById("btn-replay");
+    const scrubber = document.getElementById("frame-scrubber");
+    const speedSelect = document.getElementById("speed-select");
+    const frameReadout = document.getElementById("frame-readout");
+    const timeReadout = document.getElementById("time-readout");
+    const actLabel = document.getElementById("act-label");
+    const actDot = document.getElementById("act-dot");
+    const stillnessBadge = document.getElementById("stillness-badge");
+    const btnTokenPocket = document.getElementById("btn-tokenpocket");
+    const btnTransit = document.getElementById("btn-transit");
+    const btnToggleDrawer = document.getElementById("btn-toggle-drawer");
+    const codeDrawer = document.getElementById("code-drawer");
+    const stageCol = document.getElementById("stage-col");
+    const codeOutput = document.getElementById("code-output").querySelector("code");
+    const btnCopyCode = document.getElementById("btn-copy-code");
+    const toast = document.getElementById("toast");
+
+    let currentFrame = 0;
+    let isPlaying = true;
+    let variant = "tokenpocket";
+    let speed = 1;
+    let activeTab = "film";
+    let drawerOpen = true;
+    let rafId = null;
+    let lastTimestamp = null;
+    let frameAcc = 0;
+
+    function drawOrganicMembrane(cx, cy, baseRadius, phase, asymmetry, layerIndex) {
+      const segments = 64;
+      const pts = [];
+      for (let i = 0; i < segments; i++) {
+        const theta = (i / segments) * Math.PI * 2;
+        const w1 = Math.sin(theta * 3 + phase + layerIndex * 1.1) * 0.11;
+        const w2 = Math.cos(theta * 5 - phase * 1.35 + layerIndex * 0.7) * 0.075;
+        const w3 = Math.sin(theta * 7 + phase * 0.8 + layerIndex * 1.9) * 0.045;
+        const pinch = -Math.abs(Math.sin(theta * 2 + phase * 0.55 + layerIndex * 0.4)) * 0.16 * asymmetry;
+        const r = baseRadius * (1 + asymmetry * (w1 + w2 + w3) + pinch);
+        const sx = 1 + 0.08 * asymmetry * Math.sin(phase * 0.9 + layerIndex);
+        const sy = 1 - 0.1 * asymmetry * Math.cos(phase * 0.8 + layerIndex);
+        pts.push({ x: cx + Math.cos(theta) * r * sx, y: cy + Math.sin(theta) * r * sy });
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 0; i < segments; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % segments];
+        ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) * 0.5, (p1.y + p2.y) * 0.5);
+      }
+      ctx.closePath();
+    }
+
+    function drawFrame(rawFrame) {
+      const frame = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(rawFrame)));
+      const isDeadStillness = frame >= 355 && frame < 375;
+      const f = isDeadStillness ? 355 : frame;
+      const t = f / FPS;
+
+      const p2 = clamp01((f - 90) / 105);
+      const p3 = clamp01((f - 195) / 105);
+      const p4 = clamp01((f - 300) / 55);
+      const p5 = clamp01((frame - 375) / 165);
+      const t5 = Math.max(0, (frame - 375) / FPS);
+
+      // Camera rig
+      let zoom = 1;
+      let shakeX = 0;
+      let shakeY = 0;
+      if (f >= 195 && f < 300) {
+        zoom = lerp(1.0, 1.18, easeInOutCubic(p3));
+        const amp = (1.5 + p3 * 8.5) * (0.4 + 0.6 * Math.abs(Math.sin(f * 0.7)));
+        shakeX = (Math.sin(f * 19.3) + Math.cos(f * 7.1) * 0.6) * amp;
+        shakeY = (Math.cos(f * 23.7) + Math.sin(f * 11.3) * 0.5) * amp;
+      } else if (f >= 300 && f < 375) {
+        zoom = 1.18;
+        if (!isDeadStillness) {
+          const amp = 7 + p4 * 11;
+          shakeX = Math.sin(f * 29.1) * amp;
+          shakeY = Math.cos(f * 31.7) * amp;
+        }
+      } else if (frame >= 375) {
+        zoom = lerp(1.18, 1.0, easeOutCubic(clamp01((frame - 375) / 68)));
+      }
+
+      // Background
+      let bgCenter = "#050608";
+      let bgEdge = "#020304";
+      if (frame >= 90 && frame < 195) {
+        bgCenter = lerpHex("#050608", "#0a111a", p2);
+        bgEdge = lerpHex("#020304", "#04060a", p2);
+      } else if (frame >= 195 && frame < 300) {
+        bgCenter = lerpHex("#0a111a", "#0d131d", p3);
+        bgEdge = "#030407";
+      } else if (frame >= 300 && frame < 355) {
+        const strobe = Math.sin(f * 2.15) > 0.68 ? 0.14 : 0;
+        bgCenter = lerpHex("#0d131d", "#1c2838", strobe);
+        bgEdge = lerpHex("#030407", "#1a060a", p4 * 0.6);
+      } else if (isDeadStillness) {
+        bgCenter = "#050607";
+        bgEdge = "#020203";
+      } else if (frame >= 375) {
+        const warmIn = easeOutCubic(clamp01((frame - 380) / 72));
+        bgCenter = lerpHex("#101722", "#142030", warmIn);
+        bgEdge = lerpHex("#050608", "#0b121c", warmIn);
+      }
+
+      const bgGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, 1180);
+      bgGrad.addColorStop(0, bgCenter);
+      bgGrad.addColorStop(1, bgEdge);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      // Act 5 Horizon Sanctuary
+      const horizonIn = easeOutCubic(clamp01((frame - 392) / 68));
+      const horizonY = 1135;
+      if (horizonIn > 0) {
+        const bloom = ctx.createLinearGradient(0, horizonY - 260, 0, horizonY + 160);
+        bloom.addColorStop(0, "rgba(255,179,71,0)");
+        bloom.addColorStop(0.58, `rgba(255,179,71,${0.22 * horizonIn})`);
+        bloom.addColorStop(1, "rgba(255,179,71,0)");
+        ctx.fillStyle = bloom;
+        ctx.fillRect(0, horizonY - 260, WIDTH, 420);
+
+        const hg = ctx.createLinearGradient(0, horizonY, WIDTH, horizonY);
+        hg.addColorStop(0, "rgba(255,179,71,0)");
+        hg.addColorStop(0.18, `rgba(255,179,71,${0.45 * horizonIn})`);
+        hg.addColorStop(0.5, `rgba(255,244,212,${0.98 * horizonIn})`);
+        hg.addColorStop(0.82, `rgba(255,179,71,${0.45 * horizonIn})`);
+        hg.addColorStop(1, "rgba(255,179,71,0)");
+
+        ctx.save();
+        ctx.shadowColor = "rgba(255,200,110,0.8)";
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = hg;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(lerp(CX, 0, horizonIn), horizonY);
+        ctx.lineTo(lerp(CX, WIDTH, horizonIn), horizonY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Camera transform
+      ctx.save();
+      ctx.translate(CX + shakeX, CY + shakeY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-CX, -CY);
+
+      // Act 4: 31 Converging Doorways
+      if (frame >= 300 && frame < 375) {
+        const doorPhase = p4 * 1.85;
+        for (let i = 0; i < DOOR_COUNT; i++) {
+          const raw = (i / DOOR_COUNT + doorPhase) % 1;
+          const depth = Math.pow(raw, 2.3);
+          const doorW = lerp(34, 1320, depth);
+          const doorH = doorW * 1.62;
+          const x = CX - doorW / 2;
+          const y = CY - doorH / 2;
+          const strobe = Math.sin(f * 1.6 + i * 0.9) > 0.58 ? 0.26 : 0;
+          const strokeColor = isDeadStillness
+            ? "#666b73"
+            : i % 5 === 0
+            ? "#ff2e4c"
+            : "#5c7a99";
+          const alpha = isDeadStillness
+            ? 0.14 + depth * 0.14
+            : clamp01((0.16 + depth * 0.58 + strobe) * (0.45 + p4 * 0.55));
+          ctx.strokeStyle = hexAlpha(strokeColor, alpha);
+          ctx.lineWidth = 1.2 + depth * 4.2;
+          ctx.strokeRect(x, y, doorW, doorH);
+          if (depth > 0.18 && !isDeadStillness) {
+            ctx.strokeStyle = hexAlpha("#8faecc", clamp01(depth * 0.26));
+            ctx.lineWidth = 0.8 + depth * 1.1;
+            ctx.strokeRect(
+              x + doorW * 0.045,
+              y + doorH * 0.032,
+              doorW * 0.91,
+              doorH * 0.936
+            );
+          }
+        }
+      }
+
+      // Act 2: Organic Membrane + Heartbeat
+      const membraneVisible = frame >= 88 && frame < 375;
+      const membraneFadeOut = frame >= 195 ? 1 - clamp01((frame - 195) / 40) : 1;
+      const membraneOpacity = membraneVisible && !isDeadStillness ? clamp01((frame - 88) / 28) * membraneFadeOut : 0;
+      if (membraneOpacity > 0.005) {
+        const memR = lerp(470, 128, easeInOutCubic(p2));
+        const memPhase = (f - 90) * 0.055;
+        const memColor = lerpHex("#c89d6b", "#5d7fa3", p2);
+        ctx.save();
+        ctx.globalAlpha = membraneOpacity;
+        for (let layer = 0; layer < 3; layer++) {
+          drawOrganicMembrane(CX, CY, memR + layer * 34, memPhase * (1 + layer * 0.15), 0.22 + p2 * 0.78, layer);
+          ctx.fillStyle = hexAlpha(memColor, 0.08 + (2 - layer) * 0.04);
+          ctx.fill();
+          ctx.strokeStyle = hexAlpha(memColor, 0.34 + p2 * 0.34);
+          ctx.lineWidth = 2.2 + (2 - layer) * 1.1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      if (frame >= 98 && frame < 235) {
+        const hbDraw = clamp01((frame - 98) / 86);
+        const hbFade = frame >= 195 ? 1 - clamp01((frame - 195) / 40) : 1;
+        const hbColor = p2 > 0.62 ? "#ff2e4c" : lerpHex("#e6a15c", "#6f9ec9", p2 * 0.72);
+        const startX = 110;
+        const endX = 970;
+        const baseY = 1265;
+        const steps = 120;
+        const maxStep = Math.floor(steps * hbDraw);
+        const beats = [0.16, 0.34, 0.49, 0.61, 0.72, 0.81, 0.89, 0.95];
+        ctx.save();
+        ctx.globalAlpha = hbFade * 0.92;
+        ctx.strokeStyle = hbColor;
+        ctx.lineWidth = 3.4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let i = 0; i <= maxStep; i++) {
+          const u = i / steps;
+          const x = startX + u * (endX - startX);
+          let spike = 0;
+          for (let b = 0; b < beats.length; b++) {
+            const dist = u - beats[b];
+            const amp = 42 + b * 17 + p2 * 24;
+            spike +=
+              Math.exp(-Math.pow(dist / 0.012, 2)) * -amp +
+              Math.exp(-Math.pow((dist - 0.014) / 0.01, 2)) * (amp * 0.58) +
+              Math.exp(-Math.pow((dist + 0.015) / 0.01, 2)) * (amp * 0.24);
+          }
+          const tremor = (Math.sin(u * 95 + p2 * 28) * 5 + Math.cos(u * 170 - p2 * 21) * 3) * (0.35 + 0.65 * p2);
+          const y = baseY + spike + tremor;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Act 3: Glass Cage + Clockwork + Lock Socket
+      const act3Opacity = frame >= 195 && frame < 375
+        ? (isDeadStillness ? 0.14 : (frame >= 300 ? 1 - clamp01((frame - 300) / 38) : 1))
+        : 0;
+      if (act3Opacity > 0.005) {
+        const slamTop = heavyDampedSpring((f - 195) / 26);
+        const slamRight = heavyDampedSpring((f - 203) / 26);
+        const slamBottom = heavyDampedSpring((f - 211) / 26);
+        const slamLeft = heavyDampedSpring((f - 219) / 26);
+        const cageHalfW = lerp(520, 292, p3);
+        const cageHalfH = lerp(640, 318, p3);
+        const topY = lerp(-80, CY - cageHalfH, slamTop);
+        const bottomY = lerp(HEIGHT + 80, CY + cageHalfH, slamBottom);
+        const leftX = lerp(-80, CX - cageHalfW, slamLeft);
+        const rightX = lerp(WIDTH + 80, CX + cageHalfW, slamRight);
+
+        ctx.save();
+        ctx.globalAlpha = act3Opacity;
+
+        const fillPoly = (pts, grad) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = "#8eb0cf";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        };
+
+        const gt = ctx.createLinearGradient(0, -120, 0, topY);
+        gt.addColorStop(0, "rgba(18,26,36,0.96)");
+        gt.addColorStop(0.86, "rgba(40,57,77,0.72)");
+        gt.addColorStop(1, "rgba(142,176,207,0.65)");
+        fillPoly([[-120, -120], [WIDTH + 120, -120], [rightX + 90, topY], [leftX - 90, topY]], gt);
+
+        const gb = ctx.createLinearGradient(0, HEIGHT + 120, 0, bottomY);
+        gb.addColorStop(0, "rgba(18,26,36,0.96)");
+        gb.addColorStop(0.86, "rgba(40,57,77,0.72)");
+        gb.addColorStop(1, "rgba(142,176,207,0.65)");
+        fillPoly([[leftX - 90, bottomY], [rightX + 90, bottomY], [WIDTH + 120, HEIGHT + 120], [-120, HEIGHT + 120]], gb);
+
+        const gl = ctx.createLinearGradient(-120, 0, leftX, 0);
+        gl.addColorStop(0, "rgba(16,23,32,0.96)");
+        gl.addColorStop(0.86, "rgba(37,54,74,0.72)");
+        gl.addColorStop(1, "rgba(137,171,201,0.6)");
+        fillPoly([[-120, -120], [leftX, topY - 90], [leftX, bottomY + 90], [-120, HEIGHT + 120]], gl);
+
+        const gr = ctx.createLinearGradient(WIDTH + 120, 0, rightX, 0);
+        gr.addColorStop(0, "rgba(16,23,32,0.96)");
+        gr.addColorStop(0.86, "rgba(37,54,74,0.72)");
+        gr.addColorStop(1, "rgba(137,171,201,0.6)");
+        fillPoly([[rightX, topY - 90], [WIDTH + 120, -120], [WIDTH + 120, HEIGHT + 120], [rightX, bottomY + 90]], gr);
+
+        ctx.strokeStyle = "rgba(163,196,224,0.55)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(leftX, topY, Math.max(10, rightX - leftX), Math.max(10, bottomY - topY));
+
+        // Mechanical Ticking Ring (Hard Stepped Rotation)
+        const tickStep = Math.floor(Math.max(0, f - 195) / 5);
+        const tickAngleRad = ((tickStep % 12) * 30 * Math.PI) / 180;
+        const ringCx = CX - 188;
+        ctx.save();
+        ctx.translate(ringCx, CY);
+        ctx.beginPath();
+        ctx.arc(0, 0, 72, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(8,12,18,0.72)";
+        ctx.fill();
+        ctx.strokeStyle = "#7f9cb8";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.setLineDash([6, 6]);
+        ctx.arc(0, 0, 54, 0, Math.PI * 2);
+        ctx.strokeStyle = "#3b5066";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 58, Math.sin(a) * 58);
+          ctx.lineTo(Math.cos(a) * 69, Math.sin(a) * 69);
+          ctx.strokeStyle = k % 3 === 0 ? "#c6d9ea" : "#5e7994";
+          ctx.lineWidth = k % 3 === 0 ? 3 : 1.5;
+          ctx.stroke();
+        }
+        ctx.save();
+        ctx.rotate(tickAngleRad);
+        ctx.strokeStyle = "#eef4fa";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 10);
+        ctx.lineTo(0, -52);
+        ctx.stroke();
+        ctx.fillStyle = "#ff2e4c";
+        ctx.fillRect(-3, -55, 6, 6);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#c6d9ea";
+        ctx.fill();
+        ctx.restore();
+
+        // Hollow Crimson-Pulsing Lock Socket
+        const socketPulse = 0.55 + 0.45 * Math.sin(f * 0.34);
+        const socketCx = CX + 188;
+        ctx.save();
+        ctx.translate(socketCx, CY);
+        ctx.beginPath();
+        ctx.arc(0, 0, 70, 0, Math.PI * 2);
+        ctx.fillStyle = "#030406";
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255,46,76,${0.55 + socketPulse * 0.45})`;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255,46,76,${0.35 + socketPulse * 0.4})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        if (variant === "tokenpocket") {
+          ctx.strokeStyle = `rgba(255,46,76,${0.7 + socketPulse * 0.3})`;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, -11, 16, 0, Math.PI * 2);
+          ctx.fillStyle = "#030406";
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-7, -2);
+          ctx.lineTo(7, -2);
+          ctx.lineTo(11, 30);
+          ctx.lineTo(-11, 30);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          const on = Math.floor(f / 4) % 2 === 0;
+          ctx.fillStyle = "#030406";
+          ctx.strokeStyle = `rgba(255,46,76,${0.7 + socketPulse * 0.3})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-34, -22, 68, 44, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = `rgba(255,46,76,${on ? 0.95 : 0.14})`;
+          ctx.fillRect(-4, -12, 8, 24);
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // Core Orb
+      let orbCy = CY;
+      let orbR = 68;
+      let haloR = 265;
+      let orbCore = "#fff3d1";
+      let orbMid = "#ffb347";
+      let orbOuter = "#e57b1b";
+      let orbOpacity = 1;
+
+      if (frame < 90) {
+        const breath = 0.5 + 0.5 * Math.sin(t * 2.1);
+        orbR = 62 + breath * 14;
+        haloR = 235 + breath * 75;
+      } else if (frame < 195) {
+        const beat = 0.5 + 0.5 * Math.sin(t * (3.6 + p2 * 5.2));
+        orbR = lerp(66, 46, p2) + beat * lerp(12, 6, p2);
+        haloR = lerp(255, 165, p2) + beat * 35;
+        orbMid = lerpHex("#ffb347", "#d97a4a", p2);
+        orbOuter = lerpHex("#e57b1b", "#6c4f69", p2);
+      } else if (frame < 300) {
+        const tight = 0.5 + 0.5 * Math.sin(t * 9.5);
+        orbR = lerp(46, 33, p3) + tight * 4;
+        haloR = lerp(165, 120, p3);
+        orbMid = lerpHex("#d97a4a", "#c95b4e", p3);
+        orbOuter = lerpHex("#6c4f69", "#4f2230", p3);
+      } else if (frame < 375) {
+        if (isDeadStillness) {
+          orbR = 14;
+          haloR = 46;
+          orbCore = "#8f949c";
+          orbMid = "#4d525a";
+          orbOuter = "#181a1f";
+          orbOpacity = 0.55;
+        } else {
+          orbR = lerp(33, 18, p4);
+          haloR = lerp(120, 68, p4);
+          orbMid = lerpHex("#c95b4e", "#87a4c2", p4 * 0.55);
+          orbOuter = lerpHex("#4f2230", "#ff2e4c", p4 * 0.45);
+        }
+      } else {
+        const rise = easeOutCubic(clamp01((frame - 375) / 62));
+        orbCy = lerp(CY, 885, rise);
+        const slowBreath = 0.5 + 0.5 * Math.sin((t5 * Math.PI * 2) / 4.0);
+        orbR = lerp(28, 72, rise) + slowBreath * 12;
+        haloR = lerp(110, 310, rise) + slowBreath * 55;
+        orbCore = "#fff6de";
+        orbMid = "#ffb347";
+        orbOuter = "#d97a22";
+      }
+
+      ctx.save();
+      ctx.globalAlpha = orbOpacity;
+      const haloGrad = ctx.createRadialGradient(CX, orbCy, 0, CX, orbCy, haloR);
+      haloGrad.addColorStop(0, hexAlpha(orbCore, 0.95));
+      haloGrad.addColorStop(0.22, hexAlpha(orbMid, 0.55));
+      haloGrad.addColorStop(0.56, hexAlpha(orbOuter, 0.18));
+      haloGrad.addColorStop(1, hexAlpha(orbOuter, 0));
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(CX, orbCy, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const coreGrad = ctx.createRadialGradient(
+        CX - orbR * 0.16,
+        orbCy - orbR * 0.24,
+        orbR * 0.08,
+        CX,
+        orbCy,
+        orbR
+      );
+      coreGrad.addColorStop(0, orbCore);
+      coreGrad.addColorStop(0.55, orbMid);
+      coreGrad.addColorStop(1, orbOuter);
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(CX, orbCy, orbR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Act 5: Golden-white shockwave pulse
+      const shockP = clamp01((frame - 375) / 52);
+      if (frame >= 375 && frame < 435) {
+        const swR = 14 + easeOutCubic(shockP) * 1650;
+        const swA = 1 - shockP;
+        ctx.strokeStyle = `rgba(255,248,225,${swA})`;
+        ctx.lineWidth = lerp(28, 3, shockP);
+        ctx.beginPath();
+        ctx.arc(CX, CY, swR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (swR > 36) {
+          ctx.strokeStyle = `rgba(255,179,71,${swA * 0.65})`;
+          ctx.lineWidth = lerp(18, 2, shockP);
+          ctx.beginPath();
+          ctx.arc(CX, CY, swR - 36, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Act 5: Dust particles
+      if (frame >= 375) {
+        for (let i = 0; i < PARTICLES.length; i++) {
+          const pt = PARTICLES[i];
+          const lp = clamp01((p5 - pt.delay) / 0.85);
+          if (lp <= 0 || lp >= 1) continue;
+          const dist = easeOutCubic(lp) * pt.speed;
+          const px = CX + Math.cos(pt.angle) * dist;
+          const py = CY + Math.sin(pt.angle) * dist + pt.driftY * lp;
+          ctx.fillStyle = hexAlpha(pt.warm ? "#ffd384" : "#9db8d4", Math.sin(lp * Math.PI) * 0.88);
+          ctx.beginPath();
+          ctx.arc(px, py, pt.radius * (1 - lp * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore(); // end camera rig
+
+      // Crimson Vignette (Act 3 & 4A)
+      let crimsonVig = 0;
+      if (frame >= 195 && frame < 300) crimsonVig = p3 * 0.24 * (0.65 + 0.35 * Math.sin(f * 0.28));
+      else if (frame >= 300 && frame < 355) crimsonVig = 0.3 + p4 * 0.38 * (0.7 + 0.3 * Math.sin(f * 1.4));
+      if (crimsonVig > 0.005) {
+        const vg = ctx.createRadialGradient(CX, CY, 420, CX, CY, 1180);
+        vg.addColorStop(0, "rgba(255,46,76,0)");
+        vg.addColorStop(1, `rgba(255,46,76,${crimsonVig})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      }
+
+      // Act 5: Default Abstract Open-Portal / Shield Mark
+      const endMarkOpacity = clamp01((frame - 415) / 63);
+      if (endMarkOpacity > 0.005) {
+        ctx.save();
+        ctx.globalAlpha = endMarkOpacity;
+        if (variant === "transit") {
+          ctx.strokeStyle = "#ffd28a";
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(484, 1406);
+          ctx.lineTo(484, 1346);
+          ctx.arc(540, 1346, 56, Math.PI, 0, false);
+          ctx.lineTo(596, 1406);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255,179,71,0.9)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(506, 1390);
+          ctx.lineTo(574, 1390);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255,179,71,0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(520, 1406);
+          ctx.lineTo(560, 1406);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(255,243,209,0.95)";
+          ctx.beginPath();
+          ctx.arc(540, 1346, 7, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = "#ffd28a";
+          ctx.lineWidth = 3.2;
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(540, 1296);
+          ctx.lineTo(592, 1318);
+          ctx.lineTo(592, 1364);
+          ctx.bezierCurveTo(592, 1396, 568, 1418, 540, 1428);
+          ctx.bezierCurveTo(512, 1418, 488, 1396, 488, 1364);
+          ctx.lineTo(488, 1318);
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(255,179,71,0.22)";
+          ctx.strokeStyle = "#fff3d1";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(540, 1326);
+          ctx.lineTo(560, 1354);
+          ctx.lineTo(540, 1384);
+          ctx.lineTo(520, 1354);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Sync UI telemetry
+      const act = ACTS.find((a) => frame >= a.start && frame <= a.end) || ACTS[0];
+      actLabel.textContent = act.label;
+      actDot.style.background = act.color;
+      frameReadout.textContent = `f ${String(frame).padStart(3, "0")}`;
+      timeReadout.textContent = `${(frame / FPS).toFixed(2)}s`;
+      scrubber.value = String(frame);
+      stillnessBadge.classList.toggle("hidden", !isDeadStillness);
+    }
+
+    function loop(ts) {
+      if (lastTimestamp === null) lastTimestamp = ts;
+      const dt = (ts - lastTimestamp) / 1000;
+      lastTimestamp = ts;
+      if (isPlaying) {
+        frameAcc += dt * FPS * speed;
+        if (frameAcc >= 1) {
+          const step = Math.floor(frameAcc);
+          frameAcc -= step;
+          currentFrame = (currentFrame + step) % TOTAL_FRAMES;
+          drawFrame(currentFrame);
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function setPlaying(next) {
+      isPlaying = next;
+      btnPlay.textContent = isPlaying ? "Pause" : "Play";
+      lastTimestamp = null;
+    }
+
+    function setVariant(next) {
+      variant = next;
+      const activeCls = ["bg-amber-400/15", "text-amber-300", "border-amber-400/40"];
+      const idleCls = ["text-slate-400", "border-transparent", "hover:text-slate-200"];
+      if (variant === "tokenpocket") {
+        btnTokenPocket.classList.add(...activeCls);
+        btnTokenPocket.classList.remove(...idleCls);
+        btnTransit.classList.remove(...activeCls);
+        btnTransit.classList.add(...idleCls);
+      } else {
+        btnTransit.classList.add(...activeCls);
+        btnTransit.classList.remove(...idleCls);
+        btnTokenPocket.classList.remove(...activeCls);
+        btnTokenPocket.classList.add(...idleCls);
+      }
+      drawFrame(currentFrame);
+    }
+
+    function renderCodeTab() {
+      codeOutput.textContent = CODE_FILES[activeTab] || "";
+      document.querySelectorAll(".code-tab").forEach((btn) => {
+        const selected = btn.dataset.tab === activeTab;
+        btn.className = selected
+          ? "code-tab px-2.5 py-1.5 text-xs font-mono rounded-md bg-amber-400/15 text-amber-300 border border-amber-400/35"
+          : "code-tab px-2.5 py-1.5 text-xs font-mono rounded-md text-slate-400 border border-transparent hover:text-slate-200";
+      });
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 1800);
+    }
+
+    // Event bindings
+    btnPlay.addEventListener("click", () => setPlaying(!isPlaying));
+    btnPrev.addEventListener("click", () => {
+      setPlaying(false);
+      currentFrame = (currentFrame - 1 + TOTAL_FRAMES) % TOTAL_FRAMES;
+      drawFrame(currentFrame);
+    });
+    btnNext.addEventListener("click", () => {
+      setPlaying(false);
+      currentFrame = (currentFrame + 1) % TOTAL_FRAMES;
+      drawFrame(currentFrame);
+    });
+    btnReplay.addEventListener("click", () => {
+      currentFrame = 0;
+      frameAcc = 0;
+      drawFrame(0);
+      setPlaying(true);
+    });
+    scrubber.addEventListener("input", (e) => {
+      setPlaying(false);
+      currentFrame = parseInt(e.target.value, 10) || 0;
+      drawFrame(currentFrame);
+    });
+    speedSelect.addEventListener("change", (e) => {
+      speed = parseFloat(e.target.value) || 1;
+    });
+    document.querySelectorAll(".act-seg").forEach((seg) => {
+      seg.addEventListener("click", () => {
+        currentFrame = parseInt(seg.dataset.start, 10) || 0;
+        frameAcc = 0;
+        drawFrame(currentFrame);
+      });
+    });
+    btnTokenPocket.addEventListener("click", () => setVariant("tokenpocket"));
+    btnTransit.addEventListener("click", () => setVariant("transit"));
+
+    btnToggleDrawer.addEventListener("click", () => {
+      drawerOpen = !drawerOpen;
+      codeDrawer.classList.toggle("hidden", !drawerOpen);
+      stageCol.className = drawerOpen
+        ? "lg:col-span-6 flex flex-col gap-3"
+        : "lg:col-span-12 flex flex-col gap-3 max-w-xl mx-auto w-full";
+      btnToggleDrawer.textContent = drawerOpen ? "Hide Code Drawer" : "Show Code Drawer";
+    });
+
+    document.querySelectorAll(".code-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        renderCodeTab();
+      });
+    });
+
+    btnCopyCode.addEventListener("click", () => {
+      const text = CODE_FILES[activeTab] || "";
+      const fallback = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copied to clipboard");
+        } catch (_err) {
+          showToast("Select & copy manually");
+        }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard")).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setPlaying(!isPlaying);
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        setPlaying(false);
+        currentFrame = (currentFrame - 1 + TOTAL_FRAMES) % TOTAL_FRAMES;
+        drawFrame(currentFrame);
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        setPlaying(false);
+        currentFrame = (currentFrame + 1) % TOTAL_FRAMES;
+        drawFrame(currentFrame);
+      }
+    });
+
+    // Init
+    renderCodeTab();
+    setPlaying(true);
+    drawFrame(0);
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

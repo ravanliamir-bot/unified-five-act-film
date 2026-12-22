@@ -88,7 +88,7 @@ function buildOrganicMembranePath(
       asymmetry;
     const r = baseRadius * (1 + asymmetry * (w1 + w2 + w3) + pinch);
     const sx = 1 + 0.08 * asymmetry * Math.sin(phase * 0.9 + layerIndex);
-    const sy = 1 - 0.1 * asymmetry * Math.sin(phase * 0.8 + layerIndex);
+    const sy = 1 - 0.1 * asymmetry * Math.cos(phase * 0.8 + layerIndex);
     pts.push({
       x: cx + Math.cos(theta) * r * sx,
       y: cy + Math.sin(theta) * r * sy,
@@ -262,7 +262,7 @@ export const UnifiedFiveActFilm: React.FC<UnifiedFiveActFilmProps> = ({
 
   if (f >= 195 && f < 300) {
     zoom = lerp(1.0, 1.18, easeInOutCubic(p3));
-    const amp = (1.5 + p3 * 8.5) * (0.4 + 0.6 * Math.sin(f * 0.7)));
+    const amp = (1.5 + p3 * 8.5) * (0.4 + 0.6 * Math.abs(Math.sin(f * 0.7)));
     shakeX = (Math.sin(f * 19.3) + Math.cos(f * 7.1) * 0.6) * amp;
     shakeY = (Math.cos(f * 23.7) + Math.sin(f * 11.3) * 0.5) * amp;
   } else if (f >= 300 && f < 375) {

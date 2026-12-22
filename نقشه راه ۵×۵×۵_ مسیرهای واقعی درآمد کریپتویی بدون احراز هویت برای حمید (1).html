@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نقشه راه ۵×۵×۵: مسیرهای واقعی درآمد کریپتویی بدون احراز هویت برای حمید</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,500;1,400&family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --ff-sans: "Vazirmatn", "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+  --ff-mono: "Google Sans Code", "Vazirmatn", ui-monospace, SFMono-Regular, monospace;
+  --sp-xs: 4px; --sp-s: 8px; --sp-m: 12px; --sp-l: 16px; --sp-xl: 20px; --sp-2xl: 24px;
+  --r-sm: 12px; --r-sub: 16px; --r-well: 20px; --r-l: 24px; --r-card: 40px; --r-pill: 9999px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --surface: #faf9f9;
+  --surface-bright: #ffffff;
+  --surface-dim: #f2f0f0;
+  --surface-high: #e6e6e6;
+  --on-surface: #000000;
+  --on-surface-variant: rgba(0, 0, 0, 0.58);
+  --on-surface-low: rgba(0, 0, 0, 0.08);
+  --stroke: rgba(0, 0, 0, 0.12);
+  --accent: #3186ff;     --accent-bg: #f0f5fa;
+  --positive: #008052;   --positive-bg: #eef6f0;
+  --warning: #7a5200;    --warning-bg: #f8f5ec;
+  --error: #c52824;      --error-bg: #faf1f1;
+  --data-1: #000000;     --data-2: #6a64fd; --data-3: #3186ff; --data-4: #00bba4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #0f0f0f;
+    --surface-bright: #1f1f1f;
+    --surface-dim: #171717;
+    --surface-high: #2a2a2a;
+    --on-surface: #e6e6e6;
+    --on-surface-variant: rgba(255, 255, 255, 0.62);
+    --on-surface-low: rgba(255, 255, 255, 0.12);
+    --stroke: rgba(255, 255, 255, 0.14);
+    --accent: #9dd2ff;     --accent-bg: #18202c;
+    --positive: #0ebc5f;   --positive-bg: #15241c;
+    --warning: #d9b566;    --warning-bg: #221f18;
+    --error: #ff6b66;      --error-bg: #29191a;
+    --data-1: #e0e0e0;     --data-2: #8b87ff; --data-3: #5ea1ff; --data-4: #2dd4bf;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+figure { margin: 0; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 15.5px/26px var(--ff-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+main.lumi-root {
+  --page-px: 16px;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: 64px var(--page-px) 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2xl);
+  container-type: inline-size;
+  container-name: lumi;
+}
+@media (min-width: 560px) {
+  main.lumi-root { --page-px: 24px; padding: 72px var(--page-px) 64px; }
+}
+main.lumi-root > section { width: 100%; }
+main.lumi-root > :not(.pan-container), .lumi-card > *, .item > * { min-width: 0; max-width: 100%; }
+
+/* Typography */
+h1 {
+  font-size: 26px;
+  line-height: 38px;
+  font-weight: 500;
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+@media (min-width: 560px) {
+  h1 { font-size: 28px; line-height: 40px; }
+}
+.intro {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+h2 {
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 500;
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+p, ul, ol { margin: 0 0 10px; }
+p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
+strong, b { font-weight: 600; }
+.tnum { font-variant-numeric: tabular-nums; }
+code {
+  font-family: var(--ff-mono);
+  font-size: 13px;
+  background: var(--surface-dim);
+  padding: 1px 6px;
+  border-radius: 6px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 0.08em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.25em;
+}
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Verdict Callout */
+.callout {
+  width: 100%;
+  margin: 0;
+  background: var(--positive-bg);
+  border-radius: var(--r-well);
+  padding: 16px 18px;
+  font-size: 14.5px;
+  line-height: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.callout--warn { background: var(--warning-bg); }
+.callout--warn .callout-title { color: var(--warning); }
+.callout--info { background: var(--accent-bg); }
+.callout--info .callout-title { color: var(--on-surface); }
+.callout--positive { background: var(--positive-bg); }
+.callout--positive .callout-title { color: var(--positive); }
+.callout-title { font-size: 14px; line-height: 20px; font-weight: 600; }
+.callout p { margin: 0; }
+
+/* Key Facts Strip */
+.facts {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@container lumi (max-width: 420px) {
+  .facts { gap: 8px; }
+}
+.fact {
+  background: var(--surface-bright);
+  border-radius: var(--r-l);
+  padding: 14px 12px;
+  min-width: 0;
+  text-align: start;
+}
+.fact b {
+  display: block;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.fact span {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--on-surface-variant);
+}
+
+/* Open Comparison Table (bleeds off inline-end margin only) */
+.pan-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-inline-start: 0;
+  margin-inline-end: calc(-1 * var(--page-px));
+  width: calc(100% + var(--page-px));
+  max-width: calc(100% + var(--page-px));
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13.5px;
+  line-height: 21px;
+}
+th, td {
+  text-align: start;
+  padding: 10px 10px;
+  vertical-align: top;
+}
+th:first-child, td:first-child { padding-inline-start: 0; }
+th:last-child, td:last-child { padding-inline-end: var(--page-px); }
+th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  border-bottom: 1px solid var(--stroke);
+  white-space: nowrap;
+}
+td { border-top: 1px solid var(--on-surface-low); }
+tbody tr:first-child td { border-top: 0; }
+td:first-child { font-weight: 600; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@container lumi (max-width: 460px) {
+  th:first-child, td:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--surface);
+  }
+}
+
+/* Path Cards (Full-Width Elevated Surfaces, Zero Nested Boxes) */
+.lumi-card {
+  width: 100%;
+  margin: 0;
+  background: var(--surface-bright);
+  border-radius: var(--r-card);
+  padding: var(--sp-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-l);
+}
+@container lumi (max-width: 420px) {
+  .lumi-card { border-radius: 28px; padding: 20px 16px; gap: 14px; }
+}
+.path-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-dim);
+  color: var(--on-surface);
+}
+.tag--pos { background: var(--positive-bg); color: var(--positive); }
+.tag--warn { background: var(--warning-bg); color: var(--warning); }
+.tag--info { background: var(--accent-bg); color: #1957b8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tag--info { color: var(--accent); }
+}
+.path-meta {
+  font-size: 13.5px;
+  line-height: 21px;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+/* Zero-JS Track Accordions */
+.tracks {
+  display: flex;
+  flex-direction: column;
+}
+details.lumi-fold {
+  border-top: 1px solid var(--on-surface-low);
+}
+details.lumi-fold:first-child { border-top: 0; }
+details.lumi-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+details.lumi-fold > summary::-webkit-details-marker { display: none; }
+details.lumi-fold .chev {
+  color: var(--on-surface-variant);
+  transition: transform 150ms var(--ease);
+  flex-shrink: 0;
+}
+details.lumi-fold[open] > summary .chev { transform: rotate(180deg); }
+.track-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-dim);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: 8px;
+  flex-shrink: 0;
+}
+.sum-title {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Imperative Steps inside Track */
+ol.steps {
+  list-style: none;
+  padding: 2px 0 14px;
+  margin: 0;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+ol.steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 14px;
+  line-height: 23px;
+  counter-increment: step;
+}
+ol.steps li::before {
+  content: counter(step);
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--surface-dim);
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Payment & Constraint Guardrail List */
+.dual {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@container lumi (max-width: 440px) { .dual { grid-template-columns: 1fr; } }
+.dual > div {
+  background: var(--surface-bright);
+  border-radius: var(--r-l);
+  padding: 16px 18px;
+  min-width: 0;
+}
+.dual ul {
+  padding-inline-start: 18px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+.dual li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main class="lumi-root">
+
+  <header>
+    <h1>نقشه راه ۵×۵×۵: مسیرهای واقعی درآمد کریپتویی بدون احراز هویت برای حمید</h1>
+    <p class="intro">پنج مسیر اصلی، بیست‌وپنج محور اجرایی و صدوبیست‌وپنج گام دستوری منطبق با مهارت‌های فنی، دکتری روانشناسی و تسویه مستقیم کریپتویی.</p>
+  </header>
+
+  <section aria-label="جمع‌بندی فوری">
+    <div class="callout callout--positive">
+      <div class="callout-title">تصمیم اجرایی همین امروز</div>
+      <p><strong>امروز اجرا کن:</strong> مسیر ۱ (بانتی ویدیویی با Remotion در Superteam Earn و کمپین‌های کریپتویی) برای نقدشوندگی در چند روز با ریسک صفر مذاکره.</p>
+      <p><strong>هفته دوم استارت بزن:</strong> مسیر ۲ (گیگ اتوماسیون و گاردریل AI در LaborX و پیام مستقیم B2B به تیم‌های وب۳) برای تسویه ثابت <span class="ltr">$50–$250</span> روی <span class="ltr">BEP20 / Polygon</span>.</p>
+      <p><strong>موازی و کم‌هزینه بساز:</strong> مسیر ۳ (قالب‌های آماده) و مسیر ۴/۵ (نقد UX رفتاری و اکوسیستم فارسی) را فقط از دل خروجی‌های همین دو مسیر اول استخراج کن.</p>
+    </div>
+  </section>
+
+  <section aria-label="شاخص‌های ساختار نقشه">
+    <div class="facts">
+      <div class="fact"><b>۵×۵×۵</b><span>۱۲۵ گام دستوری مستقیم</span></div>
+      <div class="fact"><b><span class="ltr">€50+</span></b><span>کف تسویه هر سفارش</span></div>
+      <div class="fact"><b>۰</b><span>پلتفرم نیازمند Stripe/KYC</span></div>
+    </div>
+  </section>
+
+  <section aria-label="مقایسه سریع پنج مسیر">
+    <h2>مقایسه سرعت نقدشوندگی و ساختار پرداخت</h2>
+    <div class="pan-container">
+      <table>
+        <thead>
+          <tr>
+            <th>مسیر اصلی</th>
+            <th>زمان اولین درآمد</th>
+            <th>کف قیمت</th>
+            <th>شبکه تسویه</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>۱. بانتی ویدیویی وب۳</td>
+            <td class="num">۳ تا ۱۰ روز</td>
+            <td class="num"><span class="ltr">$50–$500</span></td>
+            <td><span class="ltr">Solana USDC / EVM</span></td>
+          </tr>
+          <tr>
+            <td>۲. اتوماسیون و گاردریل AI</td>
+            <td class="num">۷ تا ۲۱ روز</td>
+            <td class="num"><span class="ltr">$60–$300</span></td>
+            <td><span class="ltr">BEP20 / Polygon</span></td>
+          </tr>
+          <tr>
+            <td>۳. میکرو-محصول و قالب</td>
+            <td class="num">۲ تا ۶ هفته</td>
+            <td class="num"><span class="ltr">$19–$99</span></td>
+            <td><span class="ltr">USDT / USDC</span> مستقیم</td>
+          </tr>
+          <tr>
+            <td>۴. نقد UX و رفتار وب۳</td>
+            <td class="num">۱۰ تا ۳۰ روز</td>
+            <td class="num"><span class="ltr">$80–$400</span></td>
+            <td><span class="ltr">EVM / Solana</span></td>
+          </tr>
+          <tr>
+            <td>۵. اکوسیستم فارسی‌زبان</td>
+            <td class="num">۱ تا ۳ ماه</td>
+            <td class="num"><span class="ltr">$30–$150</span></td>
+            <td>ریالی / واسط امن</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== PATH 1 ==================== -->
+  <section class="lumi-card" aria-labelledby="p1">
+    <div class="path-head">
+      <span class="tag tag--pos">اولویت امروز · سریع‌ترین نقدشوندگی</span>
+      <h2 id="p1">۱. بانتی‌های ویدیویی و روایی وب۳ (موتور Remotion)</h2>
+      <p class="path-meta">هدف: شرکت در بانتی‌های زنده در <span class="ltr">Superteam Earn</span>، <span class="ltr">TokenPocket</span> و <span class="ltr">Transit</span> با سینمای صامت روان‌شناختی و رندر JSON-محور.</p>
+    </div>
+
+    <div class="tracks">
+      <details class="lumi-fold" open>
+        <summary><span class="sum-title"><span class="track-num">۱</span>جایگاه‌یابی و قلاب</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>زاویه «سینمای صامت روان‌شناختی» را به‌عنوان امضای ثابت خودت در برابر ویدیوهای شلوغ و تکراری هوش مصنوعی انتخاب کن.</li>
+          <li>در ۳ ثانیه اول هر ویدیو یک تنش رفتاری ملموس (ترس از ازدست‌دادن، سردرگمی کارمزد، یا خطای کیف‌پول) نشان بده.</li>
+          <li>روی روایت بی‌صدا با تایپوگرافی دقیق، مکث حساب‌شده و ریتم تمیز تمرکز کن تا بدون لهجه انگلیسی هم جهانی بفروشد.</li>
+          <li>یک بیوی دوخطی انگلیسی آماده کن: <span class="ltr">PhD Psych + Remotion JSON-driven video engine — turning Web3 mechanics into crisp visual stories</span>.</li>
+          <li>لینک یک دموهای ۳۰ ثانیه‌ای واقعی روی گیت‌هاب یا X را همیشه بالا نگه دار؛ بدون آن هیچ بانتی را ارسال نکن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۲</span>بسته‌بندی و قیمت‌گذاری</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>فقط بانتی‌هایی را انتخاب کن که حداقل جایزه کل یا سهم برنده از <span class="ltr">$50</span> بیشتر باشد و تعداد ارسال‌ها زیر ۵۰ مورد باشد.</li>
+          <li>هر بانتی را با یک خروجی دوگانه تحویل بده: فایل ویدیوی نهایی <span class="ltr">9:16</span> + نسخه مربعی یا <span class="ltr">16:9</span>.</li>
+          <li>زمان تولید هر ارسال را روی سقف ۴ ساعت قفل کن؛ اگر بریف پیچیده‌تر بود، ریسک جایزه رقابتی را نپذیر و رد شو.</li>
+          <li>روی هر ارسال یک لینک پیشنهاد ارتقا اضافه کن: نسخه ۳ قسمتی اختصاصی برای تیم پروژه با نرخ ثابت <span class="ltr">$120</span>.</li>
+          <li>لیست قیمت غیربانتی را آماده داشته باش: ویدیوی تک <span class="ltr">$60</span>، پکیج ۳ ویدیوی لانچ <span class="ltr">$150</span> با تحویل ۴۸ ساعته.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۳</span>توزیع و جذب اولین برد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>هر دوشنبه صبح لیست بانتی‌های بخش <span class="ltr">Content / Video</span> را در <span class="ltr">Superteam Earn</span> اسکن و ۲ مورد را نشانه‌گذاری کن.</li>
+          <li>رویدادهای ویدیویی و معرفی کیف‌پول در حساب‌های رسمی <span class="ltr">TokenPocket</span> و <span class="ltr">Transit Swap</span> در X را هفته‌ای دوبار چک کن.</li>
+          <li>ارسال‌ها را حداقل ۲۴ ساعت قبل از ددلاین پست کن تا قبل از شلوغی آخر وقت دیده و لایک شوند.</li>
+          <li>ویدیوی برنده یا فینالیست را همان روز با یک ترد ۴خطی انگلیسی در X درباره منطق روان‌شناختی تدوین بازنشر کن.</li>
+          <li>برای مدیر محتوای پروژه‌ای که جایزه داده یک پیام کوتاه بفرست و آماده تولید ویدیوی محصول بعدی را با پرداخت مستقیم پیشنهاد بده.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۴</span>اجرای فنی (Remotion + JSON)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>یک قالب پایه Remotion بساز که فقط از یک فایل JSON شامل متن صحنه‌ها، زمان‌بندی، رنگ برند و آیکون تغذیه شود.</li>
+          <li>موتور TTS را به‌صورت اختیاری و ماژولار نگه دار تا در ویدیوهای صامت یا زبان‌های مختلف در ۳۰ ثانیه سوئیچ کنی.</li>
+          <li>یک اسکریپت رندر سریع برای خروجی <span class="ltr">1080×1920</span> با بیت‌ریت کنترل‌شده بنویس تا روی سیستم شخصی بدون هنگ رندر شود.</li>
+          <li>سه تم بصری آماده ذخیره کن: تیره فین‌تکی، مینیمال کاغذی و نئونی سولانا تا برای هر پروژه فقط پالت رنگ عوض شود.</li>
+          <li>خروجی نهایی را قبل از آپلود از نظر خوانایی متن روی صفحه موبایل، کنتراست و نبود خطای برش فریم بررسی کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۵</span>کنترل ریسک، پرداخت و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>در <span class="ltr">Superteam Earn</span> فقط آدرس عمومی <span class="ltr">Solana USDC</span> کیف‌پول <span class="ltr">Phantom</span> را متصل کن.</li>
+          <li>در کمپین‌های EVM فقط آدرس <span class="ltr">Rabby Wallet</span> روی شبکه <span class="ltr">BEP20</span> یا <span class="ltr">Polygon</span> ثبت کن.</li>
+          <li>هرگز آدرس واریز مستقیم نوبیتکس را داخل فرم بانتی یا پروفایل عمومی وارد نکن.</li>
+          <li>قبل از شروع تولید، قوانین دقیق بریف (هشتگ اجباری، منشن حساب رسمی، مدت زمان و فرمت) را در یک چک‌لیست ۵خطی تیک بزن.</li>
+          <li>پلتفرم‌های خراب یا مسدود مثل <span class="ltr">Dework</span> و پلتفرم‌های Stripe-محور مثل <span class="ltr">Algora / Opire</span> را کلاً از لیست چک روزانه خط بزن.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== PATH 2 ==================== -->
+  <section class="lumi-card" aria-labelledby="p2">
+    <div class="path-head">
+      <span class="tag tag--info">اولویت هفته دوم · درآمد ثابت و تکرارشونده</span>
+      <h2 id="p2">۲. گیگ‌ها و پروژه‌های ثابت اتوماسیون و گاردریل AI</h2>
+      <p class="path-meta">هدف: فروش خط لوله <span class="ltr">Python 3.11+ / TypeScript</span>، وب‌هوک‌های <span class="ltr">HMAC</span>، اعتبارسنجی <span class="ltr">JSON Schema</span> و بات‌های تلگرام/بله با پرداخت <span class="ltr">BEP20 / Polygon</span>.</p>
+    </div>
+
+    <div class="tracks">
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۱</span>جایگاه‌یابی و قلاب</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>خودت را «برنامه‌نویس بات» معرفی نکن؛ خودت را «مهندس پایداری و گاردریل اتوماسیون AI» معرفی کن که جلوی خروجی فاسد LLM را می‌گیرد.</li>
+          <li>مشکل واقعی کارفرما را نام ببر: وب‌هوک‌های ناامن، خروجی JSON شکسته و پایپ‌لاین‌هایی که بدون تست در پروداکشن می‌ترکند.</li>
+          <li>ریپوی <span class="ltr">ravanliam.ir-bot</span> یا یک نمونه تمیز از <span class="ltr">GitHub Actions CI/CD</span> و اعتبارسنجی اسکیما را در خط اول رزومه بگذار.</li>
+          <li>عنوان گیگ را دقیق و نتیجه‌محور بنویس: <span class="ltr">Secure HMAC Webhook + JSON Schema Guardrails for AI Workflows</span>.</li>
+          <li>تفاوتت را در یک جمله خلاصه کن: تحویل با تست خودکار، لاگ ساختاریافته و بدون وابستگی به ابزارهای پرهزینه SaaS.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۲</span>بسته‌بندی و قیمت‌گذاری</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>پکیج پایه <span class="ltr">$60</span> تعریف کن: ممیزی یک اسکریپت یا بات + افزودن گاردریل <span class="ltr">JSON Schema</span> و تست واحد پایه (تحویل ۴۸ ساعته).</li>
+          <li>پکیج استاندارد <span class="ltr">$140</span> تعریف کن: پیاده‌سازی وب‌هوک امضاشده <span class="ltr">HMAC</span> + پایپ‌لاین <span class="ltr">GitHub Actions</span> + اتصال به تلگرام (تحویل ۴ روزه).</li>
+          <li>پکیج نگهداری ماهانه <span class="ltr">$90</span> فقط برای مشتریان تحویل‌گرفته ارائه کن: پایش خطا، به‌روزرسانی اسکیما و رفع باگ فوری.</li>
+          <li>دامنه کار را در پیام اول با ۳ بند مکتوب ببند تا تغییر درخواست رایگان (Scope Creep) صفر شود.</li>
+          <li>هیچ پروژه‌ای با نرخ ساعتی مبهم نگیر؛ همه چیز را به خروجی دقیق، تعداد فایل و تاریخ تحویل گره بزن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۳</span>توزیع و جذب اولین مشتری</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>پروفایل و ۲ گیگ تخصصی (اتوماسیون پایتون/گاردریل و بات تلگرام وب۳) را در <span class="ltr">LaborX</span> منتشر کن.</li>
+          <li>روزانه ۱۰ دقیقه ریپوهای فعال پروژه‌های کوچک وب۳ در گیت‌هاب را برای باگ‌های <span class="ltr">CI</span> یا وب‌هوک‌های ناامن چک کن.</li>
+          <li>به‌جای پیام «آیا کار دارید؟»، یک مشکل واقعی به علاوه راهکار ۳خطی و پیشنهاد رفع با <span class="ltr">$75</span> برای صاحب ریپو بفرست.</li>
+          <li>در گروه‌های دیسکورد و تلگرام ابزارسازان <span class="ltr">Solana / Base / BNB</span> هفته‌ای یک گزارش فنی کوتاه از حل یک خطای واقعی منتشر کن.</li>
+          <li>اولین مشتری <span class="ltr">LaborX</span> را با تحویل زودتر از موعد ببند و همان روز درخواست ثبت امتیاز ۵ ستاره و معرفی کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۴</span>اجرای فنی (CI/CD + Guardrails)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>یک کیت استارتر عمومی با <span class="ltr">Python 3.11+</span> بساز که شامل تایید <span class="ltr">HMAC-SHA256</span>، لاگ JSON و Retry ایمن باشد.</li>
+          <li>یک ورک‌فلوی <span class="ltr">GitHub Actions</span> آماده نگه دار که روی هر Push تست‌های <span class="ltr">pytest</span> و اعتبارسنجی <span class="ltr">JSON Schema</span> را اجرا کند.</li>
+          <li>برای خروجی LLM یک لایه Fallback و بازآزمایی محدود (حداکثر ۲ تلاش) بگذار تا مصرف توکن کارفرما نترکد.</li>
+          <li>فایل <span class="ltr">README.md</span> دوصفحه‌ای با دستور اجرای یک‌خطی، دیاگرام جریان داده و نمونه <span class="ltr">.env.example</span> تحویل بده.</li>
+          <li>یک ویدیوی کوتاه ۹۰ ثانیه‌ای از اجرای تست‌ها و رد کردن payload جعلی ضبط کن و به‌عنوان مدرک تحویل بفرست.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۵</span>کنترل ریسک، پرداخت و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>در <span class="ltr">LaborX</span> فقط قراردادهای دارای سپرده (Escrow) فعال روی <span class="ltr">USDT / USDC</span> شبکه <span class="ltr">BEP20</span> یا <span class="ltr">Polygon</span> را شروع کن.</li>
+          <li>در پروژه‌های مستقیم B2B، ۵۰٪ پیش‌پرداخت قبل از نوشتن خط اول کد و ۵۰٪ قبل از تحویل کد نهایی دریافت کن.</li>
+          <li>هرگز کلیدهای API زنده کارفرما را داخل کد هاردکد نکن و از طریق Secret یا متغیر محیطی ایزوله بگیر.</li>
+          <li>درخواست‌های تست اولیه را رایگان انجام نده؛ در عوض فقط اسکرین‌شات یا دمو روی سرور خودت نشان بده.</li>
+          <li>پس از دریافت مبلغ در <span class="ltr">Rabby Wallet</span>، هر گونه تبدیل به ریال را در مرحله جداگانه و با آدرس واسط امن انجام بده.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== PATH 3 ==================== -->
+  <section class="lumi-card" aria-labelledby="p3">
+    <div class="path-head">
+      <span class="tag">دارایی مرکب · بدون نیاز به مذاکره مداوم</span>
+      <h2 id="p3">۳. محصول‌سازی میکرو و فروش مستقیم ابزار/قالب آماده</h2>
+      <p class="path-meta">هدف: بسته‌بندی موتور <span class="ltr">Remotion</span>، کیت‌های وب <span class="ltr">RTL</span> صفر-بیلد (<span class="ltr">Tailwind / Chart.js / Three.js</span>) و قالب‌های بات تلگرام برای فروش تکرارشونده.</p>
+    </div>
+
+    <div class="tracks">
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۱</span>جایگاه‌یابی و قلاب</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>چیزی را بفروش که همین امروز برای خودت ساخته‌ای؛ صفر روز زمان صرف حدس زدن نیاز بازار نکن.</li>
+          <li>روی مشکل «صفر-بیلد و راه‌اندازی ۵ دقیقه‌ای» دست بگذار: بدون نصب سنگین، بدون وابستگی پیچیده، آماده کپی و اجرا.</li>
+          <li>سه محصول اولیه را انتخاب کن: کیت ویدیوی <span class="ltr">Remotion JSON</span>، داشبورد گزارش فشرده <span class="ltr">RTL HTML</span>، و اسکلت بات تلگرام با گاردریل.</li>
+          <li>برای هر محصول یک تصویر پیش‌نمایش شفاف قبل/بعد بساز که در ۲ ثانیه ارزش صرفه‌جویی زمانی را نشان دهد.</li>
+          <li>نام محصول را دقیق و قابل جستجو بگذار؛ مثلاً <span class="ltr">Remotion JSON Silent-Cinema Starter Kit</span>.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۲</span>بسته‌بندی و قیمت‌گذاری</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>نسخه پایه را <span class="ltr">$19–$29</span> قیمت‌گذاری کن تا بدون درگیری تصمیم‌گیری خریده شود.</li>
+          <li>نسخه Pro با شامل فایل‌های دمو، اسکریپت‌های <span class="ltr">GitHub Actions</span> و مجوز تجاری را روی <span class="ltr">$59–$79</span> ببند.</li>
+          <li>باندل کامل هر سه ابزار را با برچسب <span class="ltr">$99</span> عرضه کن تا میانگین مبلغ هر سفارش بالا برود.</li>
+          <li>یک نسخه رایگان بسیار محدود (مثلاً ۱ قالب پایه) روی گیت‌هاب بگذار تا قیف ورودی طبیعی بسازد.</li>
+          <li>یک افزودنی «سفارشی‌سازی ۱ ساعته برای برند شما» با قیمت <span class="ltr">$50</span> زیر لینک خرید قرار بده.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۳</span>توزیع و جذب اولین خریدار</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>فروشگاه مستقیم را روی صفحه فرود استاتیک خودت با دریافت <span class="ltr">USDT / USDC</span> و تحویل لینک گیت‌هاب یا فایل ZIP بالا بیاور.</li>
+          <li>برای هر محصول یک پست دموی ۲۰ ثانیه‌ای در X، ردیت تخصصی (<span class="ltr">r/remotion</span> و <span class="ltr">r/python</span>) و لینکدین منتشر کن.</li>
+          <li>در توضیحات ریپوی رایگان گیت‌هاب یک جدول شفاف مقایسه نسخه رایگان و نسخه کامل به همراه لینک خرید قرار بده.</li>
+          <li>به ۱۰ سازنده ابزار یا بوت‌کمپ که خروجی مشابه می‌سازند نسخه رایگان بده و درصد معرفی ۲۰٪ پیشنهاد کن.</li>
+          <li>هر بار که یک پروژه فریلنسری مسیر ۲ را تحویل دادی، بخش‌های عمومی آن را بی‌نام کن و به نسخه بعدی محصول اضافه کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۴</span>اجرای فنی (Zero-Build + Packaging)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>ساختار پوشه محصول را کاملاً تخت و تمیز بچین: <span class="ltr">src/</span>، <span class="ltr">examples/</span>، <span class="ltr">schema/</span> و <span class="ltr">QUICKSTART.md</span>.</li>
+          <li>همه اسکرین‌شات‌ها، توکن‌های خصوصی و مسیرهای محلی سیستم خودت را قبل از بسته‌بندی پاک‌سازی کن.</li>
+          <li>یک تست خودکار <span class="ltr">smoke-test</span> داخل محصول بگذار تا خریدار با یک دستور از سالم بودن نصب مطمئن شود.</li>
+          <li>در کیت‌های وب <span class="ltr">RTL</span>، سازگاری کامل موبایل، حالت تاریک/روشن و نداشتن وابستگی به <span class="ltr">npm build</span> را تضمین کن.</li>
+          <li>نسخه‌گذاری معنایی (<span class="ltr">v1.0.0</span>) و فایل <span class="ltr">CHANGELOG.md</span> بساز تا خریداران حس نرم‌افزار زنده و معتبر بگیرند.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۵</span>کنترل ریسک، پرداخت و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>قید کن پرداخت کریپتو نهایی است و قبل از خرید، دموی کامل زنده و فهرست دقیق فایل‌ها را نمایش بده تا اختلاف نظر صفر شود.</li>
+          <li>برای دریافت مستقیم بدون KYC از آدرس اختصاصی <span class="ltr">Rabby Wallet</span> (ترجیحاً شبکه کم‌کارمزد <span class="ltr">Polygon / BEP20</span>) یا <span class="ltr">Phantom</span> استفاده کن.</li>
+          <li>در فایل <span class="ltr">LICENSE.md</span> مرز استفاده شخصی، تجاری و ممنوعیت بازفروش مستقیم قالب را در ۵ خط روشن بنویس.</li>
+          <li>آپدیت‌های کوچک را رایگان بده اما پشتیبانی اختصاصی تلگرامی را جداگانه بفروش تا وقتت خورده نشود.</li>
+          <li>از فروشگاه‌های Stripe-محور یا دارای مسدودی جغرافیایی که سرمایه را فریز می‌کنند دوری کن.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== PATH 4 ==================== -->
+  <section class="lumi-card" aria-labelledby="p4">
+    <div class="path-head">
+      <span class="tag">مزیت ناعادلانه · ترکیب دکتری روانشناسی + وب۳</span>
+      <h2 id="p4">۴. پژوهش رفتار کاربر، طراحی UX و نقد محصول وب۳</h2>
+      <p class="path-meta">هدف: ممیزی سوگیری‌های شناختی، ریزش آنبوردینگ و اصطکاک اعتماد در اپلیکیشن‌های کریپتویی با خروجی قابل‌دیدن روی <span class="ltr">Chart.js / Three.js</span> و گیت‌هاب.</p>
+    </div>
+
+    <div class="tracks">
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۱</span>جایگاه‌یابی و قلاب</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>خودت را از طراحان صرفاً بصری جدا کن: تو با پشتوانه دکتری روانشناسی عمومی و ارشد بالینی، «دلیل روان‌شناختی کلیک نکردن کاربر» را پیدا می‌کنی.</li>
+          <li>روی نقاط خونریزی واقعی وب۳ زوم کن: اتصال کیف‌پول، تایید تراکنش ترسناک، کارمزد مبهم و صفحه خرید/تبدیل.</li>
+          <li>یک عبارت برند بساز: <span class="ltr">Behavioral UX Teardowns for Web3 &amp; AI Products</span>.</li>
+          <li>هر ادعای روان‌شناختی را به یک تغییر مشخص رابط کاربری و متریک قابل اندازه‌گیری (مثلاً کاهش خطای کاربر یا افت صفحه) وصل کن.</li>
+          <li>یک پورتفولیوی ۳موردی از نقد واقعی کیف‌پول‌ها و داشبوردهای معروف با لینک عمومی گیت‌هاب پیج آماده کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۲</span>بسته‌بندی و قیمت‌گذاری</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>گزارش سریع «نقد ۵ اصطکاک بحرانی آنبوردینگ» را با قیمت <span class="ltr">$80</span> و تحویل ۴۸ ساعته بسته‌بندی کن.</li>
+          <li>ممیزی کامل رفتار کاربر شامل پروتوتایپ اصلاح‌شده HTML/Tailwind + اولویت‌بندی اثر/تلاش را <span class="ltr">$220</span> قیمت بگذار.</li>
+          <li>طراحی پرسش‌نامه استاندارد، پروتکل تست کاربردپذیری و تحلیل داده علمی برای تیم‌های دارای بودجه را از <span class="ltr">$350</span> شروع کن.</li>
+          <li>همراه هر گزارش یک فایل PDF یا صفحه HTML تک‌فایل شیک و قابل اشتراک با سرمایه‌گذار تحویل بده.</li>
+          <li>برای جذب اولین نمونه واقعی، فقط ۲ نقد کوتاه ۵ اسلایدی رایگان منتشر کن و پیشنهاد اصلاح عمیق را <span class="ltr">$100</span> بفروش.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۳</span>توزیع و جذب اولین مشتری</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>هفته‌ای یک نقد تصویری صریح از یک دپ تازه در اکوسیستم <span class="ltr">Solana</span> یا <span class="ltr">BNB</span> در X منتشر کن و حساب رسمی محصول را تگ کن.</li>
+          <li>روی بانتی‌های بخش <span class="ltr">Design / Research / Deep Dive</span> در <span class="ltr">Superteam Earn</span> با رویکرد علمی-رفتاری شرکت کن.</li>
+          <li>پیشنهاد ممیزی را مستقیم برای بنیان‌گذاران پروژه‌هایی بفرست که تازه‌ترین آپدیت محصول را لانچ کرده‌اند و هنوز بازخورد کاربر کم دارند.</li>
+          <li>یک لینک دمو تعاملی سبک با <span class="ltr">Chart.js</span> یا <span class="ltr">Three.js</span> از نقشه اصطکاک تراکنش داخل پیام اول بگذار تا فوری متمایز شوی.</li>
+          <li>گزارش‌های برگزیده را در لینکدین و گیت‌هاب آرشیو کن تا مرجع قابل استناد برای مشتریان بین‌المللی شود.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۴</span>اجرای فنی (نمونه کار تعاملی + داده)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>یک قالب گزارش ممیزی تک‌فایل (<span class="ltr">HTML/Tailwind</span> بدون بیلد) بساز که اسکرین‌شات قبل/بعد و شدت ریسک را نشان دهد.</li>
+          <li>نمودار امتیاز اعتماد، بار شناختی و زمان انجام تسک را با <span class="ltr">Chart.js</span> سبک و خوانا رسم کن.</li>
+          <li>برای پروژه‌هایی که ارزش بصری بالا دارند، یک نمای سه‌بعدی ساده از قیف ریزش کاربر با <span class="ltr">Three.js</span> اضافه کن.</li>
+          <li>در هر توصیه، دقیق بنویس: «کدام متن/دکمه تغییر کند»، «کدام سوگیری شناختی هدف قرار گرفته» و «چگونه A/B تست شود».</li>
+          <li>از زبان آکادمیک سنگین پرهیز کن؛ گزارش باید در ۳ دقیقه توسط بنیان‌گذار غیرمتخصص قابل اجرا باشد.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۵</span>کنترل ریسک، پرداخت و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>هرگز در نقدهای عمومی توهین یا ادعای غیرقابل‌اثبات علیه امنیت یک پروژه نکن؛ لحن را حرفه‌ای، سازنده و داده‌محور نگه دار.</li>
+          <li>تضمین افزایش درصد تبدیل قطعی نده؛ فقط تضمین تحویل تحلیل استاندارد، راهکار عملیاتی و ماتریس تست بده.</li>
+          <li>در پروژه‌های پژوهش کاربر، اگر داده واقعی ذخیره می‌شود رضایت آگاهانه و بی‌نام‌سازی کامل را در سند تحویل قید کن.</li>
+          <li>پرداخت را به‌صورت دو مرحله‌ای (۵۰٪ شروع، ۵۰٪ تحویل پیش‌نویس نهایی) روی <span class="ltr">USDC / USDT</span> به <span class="ltr">Rabby</span> یا <span class="ltr">Phantom</span> ببند.</li>
+          <li>مرز «تحلیل رفتار کاربر» را با «مشاوره بالینی یا درمانی» کاملاً تفکیک کن تا جایگاه تخصصی‌ات مخدوش نشود.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== PATH 5 ==================== -->
+  <section class="lumi-card" aria-labelledby="p5">
+    <div class="path-head">
+      <span class="tag tag--warn">مسیر کندتر و اعتمادمحور · اهرم بلندمدت</span>
+      <h2 id="p5">۵. اکوسیستم بلندمدت فارسی‌زبان (روان‌درمانی، ابزار AI و محتوا)</h2>
+      <p class="path-meta">هدف: ساخت برند مرجع فارسی برای روان‌درمانی آنلاین، ابزارهای کمک‌درمانی ایمن و کتاب صوتی/ویدیوی آموزشی مقیاس‌پذیر.</p>
+    </div>
+
+    <div class="tracks">
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۱</span>جایگاه‌یابی و قلاب</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>مسیر فارسی را روی تقاطع کمیاب خودت بنا کن: روان‌درمانگر دارای دانش فنی هوش مصنوعی و تولید محتوای ویدیویی/صوتی دقیق.</li>
+          <li>مخاطب هدف را شفاف کن: متخصصان و فارسی‌زبانان پرمشغله که به محتوای علمی، بدون زردبازی و با ابزارهای عملی نیاز دارند.</li>
+          <li>از وعده‌های معجزه‌آسای درمانی فاصله بگیر؛ مرجعیت را با ارجاع علمی، لحن آرام و تمرین‌های ساختاریافته بساز.</li>
+          <li>هویت یکپارچه برای سایت/بات (<span class="ltr">ravanliam.ir</span>)، کانال تلگرام و بله تعریف کن تا مخاطب در تمام نقاط تماس تو را بشناسد.</li>
+          <li>درآمد سریع ماه اول را به این مسیر گره نزن؛ آن را به‌عنوان دارایی اعتماد و برند برای فصل‌های بعد تغذیه کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۲</span>بسته‌بندی و قیمت‌گذاری</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>در کنار جلسات روان‌درمانی آنلاین (ظرفیت محدود)، بسته‌های آموزشی ویدیویی/صوتی با ظرفیت نامحدود تعریف کن.</li>
+          <li>کتاب صوتی و خلاصه علمی مقالات روانشناسی را به‌صورت اشتراک فصلی یا فروش تکی بسته‌بندی کن.</li>
+          <li>ابزارهای کمک‌درمانی سبک (بات چک‌این خلق، ژورنال‌سازی ساختاریافته، یادآور تمرین) را با اشتراک کم‌اصطکاک عرضه کن.</li>
+          <li>یک مسیر مشخص از محتوای رایگان به محصول کوچک و سپس جلسه تخصصی بچین تا زمان اعتمادسازی کوتاه شود.</li>
+          <li>برای مراجعان خارج از کشور تعرفه ارزی شفاف و مجزا از تعرفه داخل کشور تعریف کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۳</span>توزیع و جذب مخاطب</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>هر هفته یک ویدیوی ۶۰ ثانیه‌ای با همان قالب Remotion مسیر ۱ اما با روایت فارسی برای تلگرام، بله و اینستاگرام بساز.</li>
+          <li>متن‌های علمی، ترجمه‌های دقیق و چکیده‌های صوتی را در یک کانال مرجع ثابت آرشیو کن تا قابل جستجو و ارجاع باشند.</li>
+          <li>بات تلگرام/بله را به نقطه ورودی واحد تبدیل کن: دریافت فایل تمرینی رایگان، رزرو نوبت و عضویت در دوره‌ها.</li>
+          <li>پست‌های پربازده را به مقالات متنی کوتاه روی سایت تبدیل کن تا از جستجوی فارسی هم ورودی ارگانیک بگیری.</li>
+          <li>همکاری متقابل با ۳ متخصص معتبر دیگر در حوزه‌های مکمل (تغذیه، خواب، مدیریت زمان) برای تبادل مخاطب هماهنگ کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۴</span>اجرای فنی (بات + محتوای خودکار)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>تولید ویدیوهای فارسی را به همان پایپ‌لاین JSON-محور Remotion متصل کن تا هزینه زمانی هر پست به زیر ۲۰ دقیقه برسد.</li>
+          <li>در ابزارهای کمک‌درمانی AI، گاردریل‌های ایمنی <span class="ltr">JSON Schema</span> بگذار تا مدل هرگز تشخیص پزشکی یا نسخه دارویی صادر نکند.</li>
+          <li>صفحات راهنما و چک‌لیست‌های مخاطب را با HTML استاتیک <span class="ltr">RTL</span> سبک بساز تا روی اینترنت کند موبایل آنی باز شوند.</li>
+          <li>روند تحویل کتاب‌های صوتی و فایل‌های تمرینی را با لینک‌های زمان‌دار یا ارسال خودکار داخل بات کاملاً خودکار کن.</li>
+          <li>هر هفته یک بک‌آپ منظم از داده‌های محتوا، سناریوها و لیست مخاطبان روی گیت‌هاب خصوصی ذخیره کن.</li>
+        </ol>
+      </details>
+
+      <details class="lumi-fold">
+        <summary><span class="sum-title"><span class="track-num">۵</span>کنترل ریسک، اخلاق و پرداخت</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="steps">
+          <li>در همه ابزارهای AI کمک‌درمانی یک تذکر شفاف بگذار که جایگزین روان‌درمانگر یا اورژانس نیست.</li>
+          <li>اطلاعات حساس و یادداشت‌های مراجعان را کاملاً محرمانه و خارج از سرورها یا APIهای عمومی نگه دار.</li>
+          <li>مسیرهای پرداخت داخلی (ریالی) و بین‌المللی (کریپتو از طریق کیف‌پول غیرامانی) را کاملاً تفکیک و مستند نگه دار.</li>
+          <li>سیاست واضح کنسلی نوبت و زمان پاسخ‌گویی پیام را قبل از اولین جلسه به مراجع ارسال کن.</li>
+          <li>در بازه‌های شلوغ تولید پروژه دلاری (مسیر ۱ و ۲)، تعداد جلسات هفتگی را محدود نگه دار تا دچار فرسودگی نشوی.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== GLOBAL GUARDRAILS ==================== -->
+  <section aria-label="خطوط قرمز و زیرساخت پرداخت">
+    <h2>خطوط قرمز پرداخت و پلتفرم‌ها</h2>
+    <div class="dual">
+      <div>
+        <span class="tag tag--pos">استفاده کن</span>
+        <ul>
+          <li><strong><span class="ltr">Rabby Wallet</span> (EVM):</strong> دریافت <span class="ltr">USDT / USDC</span> روی <span class="ltr">BEP20</span> یا <span class="ltr">Polygon</span>.</li>
+          <li><strong><span class="ltr">Phantom</span> (Solana):</strong> دریافت <span class="ltr">USDC</span> در <span class="ltr">Superteam Earn</span>.</li>
+          <li><strong>پلتفرم‌های فعال:</strong> <span class="ltr">Superteam Earn</span>، <span class="ltr">LaborX</span> و تسویه مستقیم B2B.</li>
+        </ul>
+      </div>
+      <div>
+        <span class="tag tag--warn">دوری کن</span>
+        <ul>
+          <li><strong>نوبیتکس مستقیم:</strong> هرگز آدرس صرافی داخلی را در سایت‌های فریلنسری یا فرم بانتی ثبت نکن.</li>
+          <li><strong><span class="ltr">Stripe / KYC</span> اجباری:</strong> <span class="ltr">Algora</span> و <span class="ltr">Opire</span> را از فهرست حذف کن.</li>
+          <li><strong>پلتفرم‌های خراب:</strong> زمانت را روی <span class="ltr">Dework</span> (قطع/ناپایدار) تلف نکن.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماتریس ۵×۵×۵ کارگردانی بصری بی‌کلام در Remotion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --ff-sans: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ff-mono: "Google Sans Code", ui-monospace, SFMono-Regular, monospace;
+  --sp-xs: 4px; --sp-s: 8px; --sp-m: 12px; --sp-l: 16px; --sp-xl: 20px; --sp-2xl: 24px;
+  --r-sm: 12px; --r-sub: 16px; --r-well: 20px; --r-l: 24px; --r-card: 36px; --r-pill: 9999px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --surface: #faf9f9;
+  --surface-bright: #ffffff;
+  --surface-dim: #f2f0f0;
+  --surface-high: #e6e6e6;
+  --on-surface: #0b0b0c;
+  --on-surface-variant: rgba(11, 11, 12, 0.58);
+  --on-surface-low: rgba(11, 11, 12, 0.08);
+  --stroke: rgba(11, 11, 12, 0.13);
+  --accent: #3186ff;     --accent-bg: #f0f5fa;
+  --positive: #008052;   --positive-bg: #eef6f0;
+  --warning: #7a5200;    --warning-bg: #f8f5ec;
+  --error: #c52824;      --error-bg: #faf1f1;
+  --data-1: #0b0b0c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #0f0f0f;
+    --surface-bright: #1b1b1c;
+    --surface-dim: #161617;
+    --surface-high: #262628;
+    --on-surface: #e8e8ea;
+    --on-surface-variant: rgba(232, 232, 234, 0.58);
+    --on-surface-low: rgba(255, 255, 255, 0.11);
+    --stroke: rgba(255, 255, 255, 0.15);
+    --accent: #9dd2ff;     --accent-bg: #18202c;
+    --positive: #0ebc5f;   --positive-bg: #15241c;
+    --warning: #d9b566;    --warning-bg: #221f18;
+    --error: #ff6b66;      --error-bg: #29191a;
+    --data-1: #e8e8ea;
+  }
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0f0f0f;
+  --surface-bright: #1b1b1c;
+  --surface-dim: #161617;
+  --surface-high: #262628;
+  --on-surface: #e8e8ea;
+  --on-surface-variant: rgba(232, 232, 234, 0.58);
+  --on-surface-low: rgba(255, 255, 255, 0.11);
+  --stroke: rgba(255, 255, 255, 0.15);
+  --accent: #9dd2ff;     --accent-bg: #18202c;
+  --positive: #0ebc5f;   --positive-bg: #15241c;
+  --warning: #d9b566;    --warning-bg: #221f18;
+  --error: #ff6b66;      --error-bg: #29191a;
+  --data-1: #e8e8ea;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+figure { margin: 0; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 16px/1.68 var(--ff-sans);
+  -webkit-font-smoothing: antialiased;
+}
+main.lumi-root {
+  --page-px: 16px;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: 64px var(--page-px) 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2xl);
+  container-type: inline-size;
+  container-name: lumi;
+}
+@media (min-width: 560px) {
+  main.lumi-root { --page-px: 24px; padding: 72px var(--page-px) 64px; }
+}
+main.lumi-root > section { width: 100%; }
+main.lumi-root > :not(.pan-container), .lumi-card > *, .item > * { min-width: 0; max-width: 100%; }
+
+h1 {
+  font-size: 27px;
+  line-height: 1.38;
+  font-weight: 400;
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 21px;
+  line-height: 1.4;
+  font-weight: 400;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 500;
+  margin: 0;
+}
+.intro {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+p, ul, ol { margin: 0 0 10px; }
+p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
+strong, b { font-weight: 540; }
+.tnum { font-variant-numeric: tabular-nums; }
+code {
+  font-family: var(--ff-mono);
+  font-size: 13px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  background: var(--surface-dim);
+  padding: 1px 5px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.23em;
+}
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Callout Verdict */
+.callout {
+  width: 100%;
+  margin: 0;
+  background: var(--positive-bg);
+  border-radius: var(--r-well);
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 1.65;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.callout-title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 540;
+  color: var(--positive);
+}
+
+/* Balanced Key Facts Strip */
+.facts {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.fact {
+  background: var(--surface-bright);
+  border-radius: var(--r-l);
+  padding: 14px 16px;
+  min-width: 0;
+}
+.fact b {
+  display: block;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.fact span {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-surface-variant);
+}
+
+/* Open Uncontained Comparison Table (Right-bleed in LTR / Left-bleed in RTL inline-end) */
+.pan-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-inline-start: 0;
+  margin-inline-end: calc(-1 * var(--page-px));
+  width: calc(100% + var(--page-px));
+  max-width: calc(100% + var(--page-px));
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
+}
+th, td {
+  text-align: right;
+  padding: 10px 10px;
+  vertical-align: top;
+}
+th:first-child, td:first-child { padding-inline-start: 0; }
+th:last-child, td:last-child { padding-inline-end: var(--page-px); }
+th {
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--on-surface-variant);
+  border-bottom: 1px solid var(--stroke);
+  white-space: nowrap;
+}
+td { border-top: 1px solid var(--on-surface-low); }
+tbody tr:first-child td { border-top: 0; }
+td:first-child { font-weight: 540; min-width: 135px; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@container lumi (max-width: 460px) {
+  th:first-child, td:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--surface);
+  }
+}
+
+/* Full-width Path Cards — zero nested inner boxes */
+.lumi-card {
+  width: 100%;
+  margin: 0;
+  background: var(--surface-bright);
+  border-radius: var(--r-card);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+@container lumi (max-width: 420px) {
+  .lumi-card { border-radius: 26px; padding: 20px 16px; }
+}
+.path-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 540;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-dim);
+  color: var(--on-surface);
+}
+.tag--pos { background: var(--positive-bg); color: var(--positive); }
+.tag--info { background: var(--accent-bg); color: #1957b8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tag--info { color: var(--accent); }
+}
+[data-theme="dark"] .tag--info { color: var(--accent); }
+.path-sub {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+/* 5 Axes inside each card separated by crisp top hairlines */
+.axis {
+  border-top: 1px solid var(--on-surface-low);
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.axis:last-child { padding-bottom: 2px; }
+.axis-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.axis-title h3 {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 540;
+  color: var(--on-surface);
+}
+.axis-en {
+  font-family: var(--ff-mono);
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+.beats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.beats li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+}
+.beat-idx {
+  font-family: var(--ff-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dual Card */
+.dual {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@container lumi (max-width: 460px) { .dual { grid-template-columns: 1fr; } }
+.dual > div {
+  background: var(--surface-bright);
+  border-radius: var(--r-l);
+  padding: 16px 18px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.58;
+}
+.dual h3 {
+  font-size: 15px;
+  font-weight: 540;
+  margin-bottom: 6px;
+}
+</style>
+</head>
+<body>
+<main class="lumi-root">
+
+  <header>
+    <h1>ماتریس ۵×۵×۵ کارگردانی و تصویرسازی بصری بی‌کلام در Remotion</h1>
+    <p class="intro">نقشه‌ی فریم‌به‌فریم برای تبدیل وحشت خاموش به پارادوکس رهایی و امنیت مطلق در دو فیلم <strong>TokenPocket</strong> و <strong>Transit</strong> — کاملاً بدون کلام، صدا یا مدل سه‌بعدی خارجی.</p>
+  </header>
+
+  <section aria-label="حکم کارگردان">
+    <div class="callout">
+      <span class="callout-title">حکم ۳خطی کارگردان</span>
+      <p>سریع‌ترین و عمیق‌ترین ترس روان‌شناختی با کد خالص SVG/Canvas در Remotion از <strong>مسیر ۱ (معماری خفه‌کننده و تله‌ی فضایی)</strong> بیرون می‌آید: بیننده پیش از هر تحلیلی، تنگی فضا را در قفسه‌ی سینه‌اش حس می‌کند. این مسیر بی‌نیاز از دارایی خارجی است و با چند <code>&lt;rect&gt;</code>، <code>clipPath</code>، منحنی شتاب نامتقارن و یک سوکتِ خالی در <strong>TokenPocket</strong> یا ۳۱ درِ متقارن در <strong>Transit</strong>، تنش را در زیر ۲ ثانیه به سقف می‌رساند. همین مسیر را برای بازسازی فوری فایل TSX انتخاب کنید و نور گرم مسیر ۵ را فقط در ثانیه‌ی پارادوکس روی آن بشکنید.</p>
+    </div>
+  </section>
+
+  <section aria-label="ابعاد ماتریس">
+    <div class="facts">
+      <div class="fact"><b class="tnum">۵</b><span>مسیر استعاری بصری</span></div>
+      <div class="fact"><b class="tnum">۲۵</b><span>محور فنی و کارگردانی</span></div>
+      <div class="fact"><b class="tnum">۱۲۵</b><span>گام اجرایی فریم‌به‌فریم</span></div>
+    </div>
+  </section>
+
+  <section aria-label="مقایسه‌ی مسیرها">
+    <h2>کدام مسیر برای کدام فیلم سریع‌تر می‌گیرد</h2>
+    <div class="pan-container">
+      <table>
+        <thead>
+          <tr>
+            <th>مسیر بصری</th>
+            <th>تناسب اصلی</th>
+            <th>سنگینی کد</th>
+            <th>تریگر پارادوکس تا امنیت</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>معماری خفه‌کننده و تله</td>
+            <td>TokenPocket + Transit</td>
+            <td class="num">کم (SVG)</td>
+            <td>شکستن خط افقی سقف و ادغام دیوارها به یک قاب باز</td>
+          </tr>
+          <tr>
+            <td>ارگانیسم و بیوفیزیکِ خفه</td>
+            <td>TokenPocket</td>
+            <td class="num">متوسط (Canvas)</td>
+            <td>توقف ۶فریمی تپش و بازگشت با موج تنفس ۱۲۰فریمی</td>
+          </tr>
+          <tr>
+            <td>ساعت و ماشینِ بی‌رحم</td>
+            <td>TokenPocket</td>
+            <td class="num">کم (SVG)</td>
+            <td>گیرکردن عقربه در نقطه‌ی ۰ و ریزش چرخ‌دنده‌ها به سکون</td>
+          </tr>
+          <tr>
+            <td>هجومِ ادراکی و آینه‌ها</td>
+            <td>Transit</td>
+            <td class="num">زیاد (DOM/SVG)</td>
+            <td>کلاپس ناگهانی ۳۱ قاب به یک درِ بدون لرزش در مرکز</td>
+          </tr>
+          <tr>
+            <td>سایه‌روشن و فضای منفی</td>
+            <td>هر دو (پایان مشترک)</td>
+            <td class="num">خیلی کم (CSS)</td>
+            <td>پخش شدن یک خط گرم از شکاف پایین به کل کادر</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-label="نگاشت دو فیلم">
+    <div class="dual">
+      <div>
+        <h3>هسته‌ی روانی TokenPocket</h3>
+        <p>مالکیت چیزی گرم و زنده که پشت یک باج ناچیز یا سوکت خالی زندانی است؛ وحشت از ناتوانی در فاصله‌ی چند پیکسلی، تا لحظه‌ای که پارادوکس، شیشه‌ی نازک را می‌شکند و گرما آزاد می‌شود.</p>
+      </div>
+      <div>
+        <h3>هسته‌ی روانی Transit</h3>
+        <p>غرق‌شدن در راهرویی با ۳۱ درِ رقیب، چشمک صفحه‌نمایش‌ها و تردیدِ لرزانِ خود بیننده؛ تا لحظه‌ای که تمام نویز در یک فریم فرو می‌ریزد و تنها یک درِ آرام باقی می‌ماند.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATH 1 -->
+  <section aria-label="مسیر ۱">
+    <article class="lumi-card">
+      <div class="path-head">
+        <div class="tag-row">
+          <span class="tag tag--pos">پیشنهاد اول کارگردان</span>
+          <span class="tag">مسیر ۱</span>
+        </div>
+        <h2>معماری خفه‌کننده و تله‌ی فضایی</h2>
+        <p class="path-sub">دیوارهای فشارنده، راهروهای تنگ‌شونده و خفگی با فضای منفی — دقیق‌ترین معادل هندسی برای شیشه‌ی TokenPocket و راهروی ۳۱درِ Transit.</p>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>استعاره و فرم هندسی</h3><span class="axis-en">Shape &amp; Symbol</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>در <strong>TokenPocket</strong> هسته‌ی گرم را یک دایره‌ی ارگانیک کوچک بساز که داخل چهار مستطیل تو در توی زاویه‌تیز (<code>border-radius: 0</code>) حبس شده است.</span></li>
+          <li><span class="beat-idx">۲</span><span>یک شکاف مستطیلی دقیق به اندازه‌ی یک سکه (<code>28×8px</code>) در ضلع پایین قاب بگذار تا چشم بیننده مدام به «نبودِ یک تکه» قفل شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>در <strong>Transit</strong> راهرو را با ۳۱ قاب عمودی هم‌عرض در یک پرسپکتیو تک‌نقطه‌ای ترسیم کن که همگی در عمق صفر به هم می‌رسند.</span></li>
+          <li><span class="beat-idx">۴</span><span>هرچقدر فاصله به هدف کمتر می‌شود، گوشه‌های قاب داخلی را تیزتر و ضخامت خطوط بیرونی را از <code>1px</code> به <code>6px</code> سنگین کن.</span></li>
+          <li><span class="beat-idx">۵</span><span>در لحظه‌ی پارادوکس، یک خط قطری از دل شکاف عبور بده و ضلع‌های قفس را به دو صفحه‌ی باز تبدیل کن؛ هیچ چیز جدیدی اضافه نکن، فقط شکل را آزاد کن.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>دوربین، مقیاس و حرکت</h3><span class="axis-en">Camera &amp; Easing</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>زوم آهسته‌ی خزنده با <code>interpolate</code> خطی روی <code>scale</code> از <code>1.0</code> به <code>1.18</code> در ۱۸۰ فریم برای ایجاد حس گیرکردن در تله.</span></li>
+          <li><span class="beat-idx">۲</span><span>جهش‌های کوتاه و بریده‌ی دوربین (<code>2px</code> جابه‌جایی افقی) با منحنی تهاجمی <code>cubic-bezier(0.85, 0, 0.15, 1)</code> هرگاه درِ اشتباهی چشمک می‌زند.</span></li>
+          <li><span class="beat-idx">۳</span><span>تنگ‌کردن تدریجی کادر با بسته‌شدن لترباکس عمودی از <code>0%</code> به <code>16%</code> بالا و پایین هم‌زمان با افزایش ضربان ترس.</span></li>
+          <li><span class="beat-idx">۴</span><span>مقاومت فیزیکی هنگام نزدیک‌شدن هسته به سوکت خالی: <code>spring({ damping: 32, stiffness: 420 })</code> با برگشت خشک و بی‌انعطاف.</span></li>
+          <li><span class="beat-idx">۵</span><span>لحظه‌ی امنیت: رهاسازی مقیاس به <code>0.96</code> با <code>damping: 20, stiffness: 55</code> تا کادر ناگهان «نفس» بکشد و جا باز کند.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>نور، کنتراست و دمای رنگ</h3><span class="axis-en">Light &amp; Dread → Relief</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>کنتراست سرد بالا (نسبت روشنایی <code>14:1</code>) بین دیواره‌های خاکستری-آبی مات (<code>#13171d</code>) و لبه‌های تیز <code>#7a889b</code>.</span></li>
+          <li><span class="beat-idx">۲</span><span>حفظ یک کانون گرمای خاموش (<code>#ff9f5a</code> با هاله‌ی محدود <code>blur(18px)</code>) فقط پشت شیشه‌ی بسته تا محرومیت، لمس‌پذیر شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>بستن <code>opacity</code> نور محیطی در حاشیه‌ها با گرادیان شعاعی سخت تا فضای منفی حس سنگینی فیزیکی بدهد.</span></li>
+          <li><span class="beat-idx">۴</span><span>سردتر شدن لبه‌ی سوکت خالی به سفیدِ بی‌جان (<code>#cfd6df</code>) دقیقاً ۲۴ فریم پیش از لحظه‌ی شکست.</span></li>
+          <li><span class="beat-idx">۵</span><span>در گذار به امنیت، دمای کل کادر را طی ۴۵ فریم از <code>6800K</code> به گرمای ملایم <code>3400K</code> (پس‌زمینه‌ی <code>#1c1814</code> با افق <code>#f3c993</code>) برگردان.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>ریتم، مکث و تنفس زمانی</h3><span class="axis-en">Pacing &amp; Stillness</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>افتتاح با ۲۴ فریم سکونِ کاملاً منجمد تا مخاطب متوجه شود تنها دیوار است که نزدیک می‌شود.</span></li>
+          <li><span class="beat-idx">۲</span><span>فشرده‌کردن بازه‌های تپش/لرزش به ترتیب در فریم‌های <code>30 → 18 → 10 → 6</code> برای ساختن اوج اضطراب بی‌صدا.</span></li>
+          <li><span class="beat-idx">۳</span><span>حبس نفس اجباری: دقیقاً ۱۸ فریم توقف مطلقِ کل تایم‌لاین (بدون حتی یک پیکسل حرکت) پیش از انفجار پارادوکس.</span></li>
+          <li><span class="beat-idx">۴</span><span>اجرای شکست قفس در فقط ۳ فریم (یک برش برق‌آسا) و بلافاصله پهن‌کردن حرکت بازشدن در ۷۵ فریم آرام.</span></li>
+          <li><span class="beat-idx">۵</span><span>پایان با ۶۰ فریم ثبات گرم بدون لرزش، تا مغز بیننده فرصت ثبتِ امنیت مطلق را پیدا کند.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>تکنیک پیاده‌سازی در کد Remotion</h3><span class="axis-en">Remotion Code</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>ساخت دیوارهای پرسپکتیو با ۴ عنصر <code>&lt;polygon&gt;</code> پویا در SVG که رئوسشان با <code>interpolate(frame, ...)</code> به مرکز کشیده می‌شود.</span></li>
+          <li><span class="beat-idx">۲</span><span>ساخت شیشه‌ی جداکننده با <code>&lt;clipPath&gt;</code> متحرک؛ شکاف سوکت را با <code>mask</code> سیاه‌وسفید از هسته‌ی گرم جدا کن.</span></li>
+          <li><span class="beat-idx">۳</span><span>رندر ۳۱ درِ Transit با آرایه‌ی <code>Array.from({length: 31})</code> و یک بذر تصادفی قطعی (<code>random(i)</code>) برای چشمک‌های ناهماهنگ.</span></li>
+          <li><span class="beat-idx">۴</span><span>ایجاد لرزش اضطراب با تابع سینوسی نامنظم <code>Math.sin(frame * 1.7) * Math.cos(frame * 0.9)</code> ضرب‌شده در ضریب اضطراب.</span></li>
+          <li><span class="beat-idx">۵</span><span>ادغام لحظه‌ی رهایی با <code>strokeDashoffset</code> روی خطوط قفس (محو به سمت صفر) هم‌زمان با گسترش <code>r</code> دایره‌ی نور گرم.</span></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+  <!-- PATH 2 -->
+  <section aria-label="مسیر ۲">
+    <article class="lumi-card">
+      <div class="path-head">
+        <div class="tag-row">
+          <span class="tag">مسیر ۲</span>
+          <span class="tag tag--info">ایده‌آل برای TokenPocket</span>
+        </div>
+        <h2>ارگانیسم و بیوفیزیکِ خفه</h2>
+        <p class="path-sub">غشای تنفسی، موج نبض گیرکرده و تنش آناتومیک بدون هیچ واژه‌ای — واکنش احشایی مستقیم در بدن بیننده.</p>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>استعاره و فرم هندسی</h3><span class="axis-en">Shape &amp; Symbol</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>یک غشای نیمه‌شفاف بیضی‌شکل که با هر دم باد می‌کند اما توسط یک کمربند نازکِ افقی در کمر فشرده شده است.</span></li>
+          <li><span class="beat-idx">۲</span><span>یک موج قلب تک‌خطی که درون ظرف کوچک ضربه می‌زند و هر بار در ارتفاع مشخصی به «سقف تخت» می‌خورد و پهن می‌شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>دو رگ یا خط عصبی که از دو سمت صفحه به یک نقطه‌ی گلوگاه نزدیک می‌شوند اما فاصله‌ی <code>4px</code> مانع اتصالشان می‌شود.</span></li>
+          <li><span class="beat-idx">۴</span><span>حباب‌های ریز اکسیژن که در سقف غشا جمع و به شکل خطوط فشرده‌ی افقی مسطح می‌شوند.</span></li>
+          <li><span class="beat-idx">۵</span><span>در لحظه‌ی رهایی، کمربند افقی به دو نیمه‌ی منحنی تبدیل می‌شود و غشا به یک دایره‌ی کاملِ آرام و هم‌مرکز باز می‌گردد.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>دوربین، مقیاس و حرکت</h3><span class="axis-en">Camera &amp; Easing</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>دمِ سریع و بریده (<code>0.35s</code>) با منحنی انقباضی و بازدمِ ناتمام که قبل از صفر دوباره کشیده می‌شود.</span></li>
+          <li><span class="beat-idx">۲</span><span>مقیاس‌دهی نامتقارن <code>scaleX: 1.08, scaleY: 0.92</code> در لحظه‌ی برخورد موج به سقف، برای انتقال فشار واقعی.</span></li>
+          <li><span class="beat-idx">۳</span><span>میکرو-ویبریشن روی حاشیه‌ی غشا با دامنه‌ی <code>0.8px</code> تا <code>3.2px</code> متناسب با کمبود فضا.</span></li>
+          <li><span class="beat-idx">۴</span><span>تنگ‌شدن زاویه‌ی دید با بزرگ‌نمایی <code>1.35x</code> روی گلوگاه، درست جایی که دو خط به هم نمی‌رسند.</span></li>
+          <li><span class="beat-idx">۵</span><span>در امنیت، اولین بازدم کامل: کشش آرام روی <code>120</code> فریم با منحنی <code>Easing.out(Easing.cubic)</code> بدون بازگشتِ عصبی.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>نور، کنتراست و دمای رنگ</h3><span class="axis-en">Light &amp; Dread → Relief</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>هسته‌ی گرم با رنگ خون-کهربا (<code>#d95c3c</code>) که زیر پوستِ کبود و سرد (<code>#191d24</code>) می‌تپد.</span></li>
+          <li><span class="beat-idx">۲</span><span>تضعیف روشنایی هسته با هر دمِ ناتمام (افت <code>opacity</code> از <code>0.9</code> به <code>0.42</code>) برای القای خفگی تدریجی.</span></li>
+          <li><span class="beat-idx">۳</span><span>درخشش سرد و تیز روی خط کمربند فشارنده تا بیننده عاملِ انسداد را یک ماده‌ی بی‌جان و بی‌رحم تشخیص دهد.</span></li>
+          <li><span class="beat-idx">۴</span><span>لحظه‌ی قبل از شکست: پریدن ناگهانی رنگ به یک سیاه‌وسفیدِ بی‌اکسیژن به مدت ۶ فریم.</span></li>
+          <li><span class="beat-idx">۵</span><span>برگشت آرام اکسیژن بصری: تبدیل کبودی به رنگ پوستِ گرم و نرم (<code>#f2b88b</code> روی <code>#1c1714</code>).</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>ریتم، مکث و تنفس زمانی</h3><span class="axis-en">Pacing &amp; Stillness</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>شروع با نبض منظم <code>72 BPM</code> (هر ۲۵ فریم یک تپش در 30fps) که بلافاصله حس زنده بودن می‌سازد.</span></li>
+          <li><span class="beat-idx">۲</span><span>تندشدن نبض تا <code>135 BPM</code> (هر ۱۳ فریم) هم‌زمان با نزدیک‌شدن به سقف مسدود.</span></li>
+          <li><span class="beat-idx">۳</span><span>مکثِ تپش‌سوخته: یک ضربان جاافتاده (<code>missing beat</code>) به طول ۲۲ فریم که اضطراب را به اوج می‌برد.</span></li>
+          <li><span class="beat-idx">۴</span><span>آغاز رهایی با یک تپش عمیق و کند (<code>48 BPM</code>) و گسترش شعاعی آرام در کادر.</span></li>
+          <li><span class="beat-idx">۵</span><span>پایدارسازی روی ریتم خوابِ عمیق: ۴ ثانیه دم، ۴ ثانیه بازدم پیوسته و بی‌لرزش.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>تکنیک پیاده‌سازی در کد Remotion</h3><span class="axis-en">Remotion Code</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>رندر غشای زنده با <code>&lt;canvas&gt;</code> دوبعدی و حلقه روی ۶۴ نقطه پیرامونی با نویز سینوسی چندفرکانسه.</span></li>
+          <li><span class="beat-idx">۲</span><span>کلیپ‌کردن موج قلب با <code>Math.min(y, ceilingY)</code> در یک <code>&lt;polyline&gt;</code> تا سقفِ خفه به‌صورت ریاضی حس شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>استفاده از فیلتر SVG <code>feGaussianBlur</code> + <code>feColorMatrix</code> برای ایجاد افکت متابالِ ارگانیک هنگام ادغام دو بخش.</span></li>
+          <li><span class="beat-idx">۴</span><span>هدایت زمان‌بندی نبض با آرایه‌ی فریم‌های انقباض و یک <code>interpolate</code> پله‌ای نامتقارن (صعود ۴فریمی، نزول ۱۴فریمی).</span></li>
+          <li><span class="beat-idx">۵</span><span>محو کمربند مسدودکننده با انتقال <code>strokeWidth</code> از <code>4px</code> به <code>0px</code> و پخش ۵۰ ذره‌ی گرم با شتاب منفی در Canvas.</span></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+  <!-- PATH 3 -->
+  <section aria-label="مسیر ۳">
+    <article class="lumi-card">
+      <div class="path-head">
+        <div class="tag-row">
+          <span class="tag">مسیر ۳</span>
+          <span class="tag">ماشین‌گرایی سرد</span>
+        </div>
+        <h2>ساعت و ماشینِ بی‌رحم</h2>
+        <p class="path-sub">چرخ‌دنده‌های بی‌وقفه، سوکت خالی، حلقه‌ی انتظار بی‌انتها و دقت صنعتیِ عاری از هرگونه ترحم.</p>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>استعاره و فرم هندسی</h3><span class="axis-en">Shape &amp; Symbol</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>یک رینگ مدرج دقیق (۶۰ خط‌کش میلی‌متری) که فقط یکی از دندانه‌های آن برای همیشه خالی و شکسته است.</span></li>
+          <li><span class="beat-idx">۲</span><span>یک اهرمِ انتظار که به جای عبور از شکاف، هر دور روی لبه‌ی همان دندانه‌ی غایب گیر می‌کند و به عقب می‌پرد.</span></li>
+          <li><span class="beat-idx">۳</span><span>یک سوکت دوقطب صنعتی در پایین مرکز که سایه‌ی یک قطعه‌ی کوچک هر بار تا ۲ پیکسل قبل از آن می‌رسد و برمی‌گردد.</span></li>
+          <li><span class="beat-idx">۴</span><span>شبکه‌ی خط‌کشی فنی (<code>crosshair</code>) در گوشه‌ها که حرکت زنده را مثل یک «پارامتر نامعتبر» علامت می‌زند.</span></li>
+          <li><span class="beat-idx">۵</span><span>در پارادوکس، تمام خطوط مدرج هم‌تراز می‌شوند، دندانه‌ی غایب بی‌اهمیت می‌شود و اهرم بی‌نیاز از قفل، آرام رها می‌گردد.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>دوربین، مقیاس و حرکت</h3><span class="axis-en">Camera &amp; Easing</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>حرکت کاملاً گسسته و پله‌ای (<code>Math.floor(frame / 6) * 6</code>) برای القای بی‌رحمی ساعتِ کوارتز و نبودِ نرمی انسانی.</span></li>
+          <li><span class="beat-idx">۲</span><span>پشت‌لرزه‌ی ۲فریمی در زاویه‌ی چرخش اهرم درست هنگام برخورد به جای خالی دندانه.</span></li>
+          <li><span class="beat-idx">۳</span><span>چرخاندن آرامِ پس‌زمینه خلاف جهت عقربه‌ها تا مخاطب حس کند زمان به جای جلو، درجا می‌چرخد.</span></li>
+          <li><span class="beat-idx">۴</span><span>ثابت‌نگه‌داشتن مطلق دوربین (<code>transform: none</code>) در کل پرده‌ی اول تا سردی نظارت ماشینی بشکند.</span></li>
+          <li><span class="beat-idx">۵</span><span>در گذار به امنیت، حذف پله‌های زمانی و تبدیل ناگهانی به حرکت سیال <code>60fps</code>-مانند با یک <code>damping</code> نرم.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>نور، کنتراست و دمای رنگ</h3><span class="axis-en">Light &amp; Dread → Relief</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>تضاد فلزیِ خشک: پس‌زمینه‌ی زغالی-نفتی (<code>#0e1114</code>) و خطوط سفیدِ بی‌احساس (<code>#dce1e6</code> با ضخامت <code>1px</code>).</span></li>
+          <li><span class="beat-idx">۲</span><span>یک نقطه‌ی قرمزِ هشدارِ بی‌صدا (<code>#d93832</code>) دقیقاً به اندازه‌ی <code>5×5px</code> کنار سوکت خالی که بی‌رحمانه ثابت است.</span></li>
+          <li><span class="beat-idx">۳</span><span>حذف کامل سایه‌های نرم و گرادیان‌ها در بخش ترس تا همه‌چیز شبیه نقشه‌ی سرد یک دستگاه پرداخت شود.</span></li>
+          <li><span class="beat-idx">۴</span><span>فلشِ یک‌فریمی سفید روی تنها خط شکسته در لحظه‌ی پارادوکس، مثل سوختن فیوزِ قانون.</span></li>
+          <li><span class="beat-idx">۵</span><span>جایگزینی سفیدِ پزشکی با رنگ برنج و عسل مات (<code>#d8ad72</code>) و خاموش‌شدن کامل نقطه‌ی قرمز.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>ریتم، مکث و تنفس زمانی</h3><span class="axis-en">Pacing &amp; Stillness</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>تیک‌های یکنواخت هر ۱۵ فریم با مکثِ کاملِ ۱۳فریمی بین هر ضربه — خشکی مطلق بدون ذره‌ای انعطاف.</span></li>
+          <li><span class="beat-idx">۲</span><span>دو تیکِ ناموفق متوالی با فاصله‌ی ۴ فریم و سپس برگشت به عقب برای نمایش حلقه‌ی باطل.</span></li>
+          <li><span class="beat-idx">۳</span><span>قفل‌شدن عقربه روی ثانیه‌ی ۵۹ به مدت ۴۵ فریم، وقتی بیننده انتظار دارد دایره بسته شود.</span></li>
+          <li><span class="beat-idx">۴</span><span>رهاسازی ناگهانی: ریزش تمام خط‌کش‌های دور دایره طی ۱۲ فریم مثل شنِ ساعت‌شنی.</span></li>
+          <li><span class="beat-idx">۵</span><span>سکونِ بدون تیک به مدت ۹۰ فریم در پایان؛ هیچ عقربه‌ای دیگر چیزی را اندازه‌گیری نمی‌کند.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>تکنیک پیاده‌سازی در کد Remotion</h3><span class="axis-en">Remotion Code</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>رندر ۶۰ تیک دایره‌ای با حلقه‌ی SVG روی <code>rotate(i * 6)</code> و حذف اندیس <code>i === 59</code> برای خلق شکاف واقعی.</span></li>
+          <li><span class="beat-idx">۲</span><span>شبیه‌سازی گیرکردن اهرم با تابع پله‌ای و جمع آن با یک <code>spring</code> بازگشتی در لحظه‌ی اصابت.</span></li>
+          <li><span class="beat-idx">۳</span><span>اجرای حرکت تیک‌تاک با کوانتیزه‌کردن <code>frame</code> از طریق <code>Math.floor(frame / step) * step</code>.</span></li>
+          <li><span class="beat-idx">۴</span><span>ایجاد ریزش دندانه‌ها با دادن سرعت سقوط و چرخش مستقل بر پایه‌ی <code>(frame - breakFrame) ** 2</code>.</span></li>
+          <li><span class="beat-idx">۵</span><span>حذف شبکه‌ی فنی پس‌زمینه با محو متوالی خطوط (<code>opacity</code> از <code>0.2</code> به <code>0</code> با تاخیر ۲ فریم بین هر خط).</span></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+  <!-- PATH 4 -->
+  <section aria-label="مسیر ۴">
+    <article class="lumi-card">
+      <div class="path-head">
+        <div class="tag-row">
+          <span class="tag">مسیر ۴</span>
+          <span class="tag tag--info">مخصوص Transit</span>
+        </div>
+        <h2>هجومِ ادراکی و پارازیتِ توجه</h2>
+        <p class="path-sub">تکثیر قاب‌های تقسیم‌شده، انعکاس‌های ترک‌خورده، مکان‌نمای لرزان و شاخه‌بندیِ افسارگسیخته‌ی ۳۱ انتخاب.</p>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>استعاره و فرم هندسی</h3><span class="axis-en">Shape &amp; Symbol</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>یک صفحه‌ی واحد که از فریم ۰ به ۲، سپس ۴، ۸، ۱۶ و نهایتاً ۳۱ پنجره‌ی مشابه تقسیم می‌شود و همه یک‌صدا دست‌تکان می‌دهند.</span></li>
+          <li><span class="beat-idx">۲</span><span>یک مکان‌نمای سفیدِ ریز که بین قاب‌ها پرش می‌کند و ردّ پای کم‌رنگ تردیدش را به شکل خطوط شکسته جا می‌گذارد.</span></li>
+          <li><span class="beat-idx">۳</span><span>هر بار مکان‌نما به یک در نزدیک می‌شود، دو درِ دیگر هم‌زمان پالس می‌زنند و شاخه‌ای تازه از وسط صفحه جوانه می‌زند.</span></li>
+          <li><span class="beat-idx">۴</span><span>کاهش فاصله‌ی بین قاب‌ها از <code>12px</code> به <code>1px</code> تا تمام تفاوت‌ها به یک نویز سفید-خاکستریِ سرگیجه‌آور حل شوند.</span></li>
+          <li><span class="beat-idx">۵</span><span>در لحظه‌ی پارادوکس، ۳۰ قاب با مکش به نقطه‌ی گریز محو می‌شوند و فقط یک درِ ساده با نسبت طلایی در وسط می‌ماند.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>دوربین، مقیاس و حرکت</h3><span class="axis-en">Camera &amp; Easing</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>تکثیر نمایی قاب‌ها با منحنی <code>Easing.in(Easing.exp)</code> تا حس ازدست‌دادن کنترلِ فضا به بدن منتقل شود.</span></li>
+          <li><span class="beat-idx">۲</span><span>پرش‌های میکروسکوپی <code>translate(±3px, ±2px)</code> روی هر پنجره با فاز تصادفی مستقل برای خلق اصطکاک بینایی.</span></li>
+          <li><span class="beat-idx">۳</span><span>حرکت عصبی مکان‌نما روی مسیرهای منکسرِ بدون اینرسی (بدون هیچ <code>ease-out</code>) درست مثل دستِ مردد.</span></li>
+          <li><span class="beat-idx">۴</span><span>دورشدن ناگهانی دوربین (<code>scale: 0.6</code>) هنگام نمایش هر ۳۱ در، تا کوچکی انسان در برابر هجوم گزینه‌ها عریان شود.</span></li>
+          <li><span class="beat-idx">۵</span><span>فروپاشی همه‌ی قاب‌ها به یک مرکز واحد در ۸ فریم و توقف بی‌نقص مکان‌نما روی تنها درِ باقی‌مانده.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>نور، کنتراست و دمای رنگ</h3><span class="axis-en">Light &amp; Dread → Relief</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>رنگ‌بندی دوپامینِ سمی: ۳۰ قاب همگی با ته‌رنگ‌های نئونیِ بی‌رمق و رقیب (فیروزه‌ای، بنفش، کهربایی سرد) چشمک می‌زنند.</span></li>
+          <li><span class="beat-idx">۲</span><span>سیاهی خالص (<code>#050506</code>) در شکاف ۱پیکسلی بین قاب‌ها تا هر صفحه مثل یک جزیره‌ی مزاحم بریده شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>کاهش تدریجی اشباعِ ۳۰ قابِ رقیب با نزدیک‌شدن به نقطه اوج، در حالی که چشمک‌زدنشان تندتر می‌شود.</span></li>
+          <li><span class="beat-idx">۴</span><span>پرش رنگِ کل صفحه به خاکستریِ خنثی به مدت ۴ فریم هنگام فروپاشی شاخه‌ها.</span></li>
+          <li><span class="beat-idx">۵</span><span>آشکارشدن درِ نهایی با تنها یک رنگ گرم و بی‌تنش (<code>#f2dfc4</code>) روی پس‌زمینه‌ی آرام و یکدست.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>ریتم، مکث و تنفس زمانی</h3><span class="axis-en">Pacing &amp; Stillness</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>دو ثانیه‌ی اول: یک درِ ساده و آرام، تا بیننده سقوط از آرامش به آشوب را با پوست و استخوان حس کند.</span></li>
+          <li><span class="beat-idx">۲</span><span>تکثیر با الگوی کوبشی: تقسیم در فریم‌های <code>60, 88, 106, 118, 126</code> — هر شکاف سریع‌تر از قبلی.</span></li>
+          <li><span class="beat-idx">۳</span><span>توفان خاموش: ۴۵ فریم هجوم هم‌زمان تمام ۳۱ در با چشمک‌های ناهم‌فاز و بدون یک نقطه‌ی استراحت برای چشم.</span></li>
+          <li><span class="beat-idx">۴</span><span>انقطاع کامل: خاموش‌شدن همه‌ی چشمک‌ها در یک فریم و ۲۰ فریم سکوت مطلقِ یک‌رنگ.</span></li>
+          <li><span class="beat-idx">۵</span><span>بازشدن آرامِ درِ واحد در ۶۰ فریم، با سرعتی آن‌قدر ملایم که تمام اضطراب قبلی را بشوید.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>تکنیک پیاده‌سازی در کد Remotion</h3><span class="axis-en">Remotion Code</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>چیدمان ۳۱ در با CSS Grid یا مختصات قطبیِ SVG که به‌صورت تابعی از <code>frame</code> از ۱ به ۳۱ سلول منشعب می‌شود.</span></li>
+          <li><span class="beat-idx">۲</span><span>ترسیم ردّ پای مکان‌نما با آرایه‌ای از ۲۰ مختصات گذشته و رندر <code>&lt;path&gt;</code> با کاهش تدریجی <code>opacity</code>.</span></li>
+          <li><span class="beat-idx">۳</span><span>کنترل چشمک‌های ناهماهنگ با <code>Math.sin(frame * speed[i] + phase[i]) &gt; 0.65</code> بدون نیاز به تایمر.</span></li>
+          <li><span class="beat-idx">۴</span><span>اجرای کلاپس درها با ضرب مختصات هر قاب در ضریب <code>collapse = interpolate(..., [1, 0])</code> به سمت مرکز.</span></li>
+          <li><span class="beat-idx">۵</span><span>رندر تنها درِ برنده روی لایه‌ی بالاتر با <code>spring({ damping: 24, stiffness: 80 })</code> برای گذارِ نرم از هجوم به حضور.</span></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+  <!-- PATH 5 -->
+  <section aria-label="مسیر ۵">
+    <article class="lumi-card">
+      <div class="path-head">
+        <div class="tag-row">
+          <span class="tag">مسیر ۵</span>
+          <span class="tag">کمینه‌گرایی مطلق</span>
+        </div>
+        <h2>سایه‌روشن سینمایی و فضای منفی</h2>
+        <p class="path-sub">تک‌نورافکنِ بی‌رحم، سایه‌های ناپدیدشونده، سکوت محض و گشوده‌شدنِ ناگهانی یک افق گرم.</p>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>استعاره و فرم هندسی</h3><span class="axis-en">Shape &amp; Symbol</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>در ۹۰٪ کادر مطلقاً هیچ شکلی وجود ندارد؛ فقط یک مخروط نورِ باریک روی یک نقطه‌ی تنها در کف صحنه می‌افتد.</span></li>
+          <li><span class="beat-idx">۲</span><span>سایه‌ی شیء/سوژه از خود آن پنج برابر بلندتر است تا وزن درونی ترس بدون نمایش هیولا القا شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>یک شکاف افقی به ضخامت فقط <code>1px</code> در پایین تاریکی که تنها نشانه‌ی وجود جهانی بیرون از این چاه است.</span></li>
+          <li><span class="beat-idx">۴</span><span>کوتاه‌شدن تدریجی مخروط نور از بالا به پایین، مثل سقف نامرئیِ که فقط بر روی یک نقطه فشار می‌آورد.</span></li>
+          <li><span class="beat-idx">۵</span><span>در لحظه‌ی امنیت، شکافِ <code>1px</code> به آرامی تا تمام ارتفاع کادر باز می‌شود و سایه‌ی بلند کاملاً در نور حل می‌شود.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>دوربین، مقیاس و حرکت</h3><span class="axis-en">Camera &amp; Easing</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>ثبات سنگین و کشنده‌ی دوربین در ۹۰ فریم ابتدایی تا بیننده در خلاءِ تصویر حبس شود.</span></li>
+          <li><span class="beat-idx">۲</span><span>یک چرخش بسیار ریز (<code>0.5°</code>) در محور مخروط نور تا سایه‌ی کشیده مثل عقربه‌ای سنگین جابه‌جا شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>عقب‌رفتن آرامِ دوربین (<code>scale: 1 → 0.88</code>) تا فضای منفیِ سیاه پیرامون سوژه سنگین‌تر و بی‌انتهاتر جلوه کند.</span></li>
+          <li><span class="beat-idx">۴</span><span>توقف مطلق حرکت زاویه‌ی سایه، یک ثانیه پیش از اینکه خطِ افق برای اولین بار روشن شود.</span></li>
+          <li><span class="beat-idx">۵</span><span>لغزش عمودیِ نرم به سمت بالا هم‌زمان با گشوده‌شدن خط افق با <code>Easing.bezier(0.22, 1, 0.36, 1)</code>.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>نور، کنتراست و دمای رنگ</h3><span class="axis-en">Light &amp; Dread → Relief</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>کنتراست مطلق: سیاهی عمیق (<code>#040405</code>) در برابر تک‌پرتوی خاکستری-سفید سرد (<code>#d7dce2</code>).</span></li>
+          <li><span class="beat-idx">۲</span><span>حذف هرگونه رنگ کروماتیک در پرده‌ی ترس؛ حتی یک درصد اشباع تا لحظه‌ی پارادوکس ممنوع است.</span></li>
+          <li><span class="beat-idx">۳</span><span>ایجاد حس حجمِ هوا با بافت دانه‌ریز بسیار ظریف (<code>film grain</code> با <code>opacity: 0.04</code>) فقط درون پرتو نور.</span></li>
+          <li><span class="beat-idx">۴</span><span>اولین نشانه‌ی رهایی: تزریق یک رشته‌ی کهرباییِ ضعیف (<code>#e8a862</code>) درون شکاف <code>1px</code> پایینی.</span></li>
+          <li><span class="beat-idx">۵</span><span>دگرگونی کامل فضا به یک افق گرم و بی‌مرز (گرادیان <code>#2a2118</code> تا <code>#f0cfa2</code>) بدون سایه‌های گزنده.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>ریتم، مکث و تنفس زمانی</h3><span class="axis-en">Pacing &amp; Stillness</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>مکث ابتدایی طولانی‌تر از تمام مسیرهای دیگر: ۴۵ فریم تاریکی تقریباً کامل پیش از ظاهرشدن نخستین پرتو.</span></li>
+          <li><span class="beat-idx">۲</span><span>کم‌نورشدن آرام پرتو در ۶۰ فریم، با چنان ظرافتی که بیننده با تأخیر متوجه خفه‌شدن تصویر شود.</span></li>
+          <li><span class="beat-idx">۳</span><span>یک چشمک واحد و کوتاه (۲ فریم خاموشی کامل) در لحظه‌ای که شکاف افق هنوز باز نشده است.</span></li>
+          <li><span class="beat-idx">۴</span><span>گشودن تدریجی افق در ۹۰ فریمِ پیوسته — هیچ پرش یا کاتِ سریعی در این مسیر وجود ندارد.</span></li>
+          <li><span class="beat-idx">۵</span><span>رهاکردن صحنه در سکونِ روشن به مدت ۶۰ فریم پایانی؛ نور دیگر تهدید نمی‌کند، پناه است.</span></li>
+        </ol>
+      </div>
+
+      <div class="axis">
+        <div class="axis-title"><h3>تکنیک پیاده‌سازی در کد Remotion</h3><span class="axis-en">Remotion Code</span></div>
+        <ol class="beats">
+          <li><span class="beat-idx">۱</span><span>ساخت مخروط نور با یک <code>&lt;polygon&gt;</code> نیمه‌شفاف SVG و <code>&lt;linearGradient&gt;</code> عمودی از <code>0.28</code> تا <code>0</code>.</span></li>
+          <li><span class="beat-idx">۲</span><span>ترسیم سایه‌ی بلند با کپی‌کردن شکل سوژه و اعمال <code>skewX()</code> + <code>scaleY()</code> پویا بر اساس زاویه‌ی نور.</span></li>
+          <li><span class="beat-idx">۳</span><span>ساخت شکاف افق با یک <code>&lt;rect height={gapH}&gt;</code> که ارتفاعش از <code>0</code> به <code>1</code> و در اوج به <code>1080</code> می‌رسد.</span></li>
+          <li><span class="beat-idx">۴</span><span>افزودن بافت دانه‌ریز با SVG <code>&lt;feTurbulence type="fractalNoise"&gt;</code> و تغییر جزئی <code>seed</code> هر ۴ فریم.</span></li>
+          <li><span class="beat-idx">۵</span><span>حل‌کردن سایه‌ی بلند با <code>interpolate(frame, [relief, relief+60], [0.85, 0])</code> هم‌زمان با تغییر تدریجی گرادیان افق.</span></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+</main>
+</body>
+</html>

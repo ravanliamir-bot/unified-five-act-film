@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>این درد کیاست؟ ماتریس ۵×۵×۵ درد کاربران TokenPocket و Transit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --ff-sans: "Vazirmatn", "Google Sans Flex", -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+  --ff-num: "Google Sans Flex", "Vazirmatn", sans-serif;
+  --sp-xs: 4px; --sp-s: 8px; --sp-m: 12px; --sp-l: 16px; --sp-xl: 20px; --sp-2xl: 24px;
+  --r-sm: 12px; --r-sub: 16px; --r-well: 20px; --r-l: 24px; --r-card: 36px; --r-pill: 9999px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --surface: #faf9f9;
+  --surface-bright: #ffffff;
+  --surface-dim: #f2f0f0;
+  --surface-high: #e6e6e6;
+  --on-surface: #0f0f0f;
+  --on-surface-variant: rgba(0, 0, 0, 0.58);
+  --on-surface-low: rgba(0, 0, 0, 0.08);
+  --stroke: rgba(0, 0, 0, 0.12);
+  --accent: #3186ff;     --accent-bg: #f0f5fa;
+  --positive: #008052;   --positive-bg: #eef6f0;
+  --warning: #7a5200;    --warning-bg: #f8f5ec;
+  --error: #c52824;      --error-bg: #faf1f1;
+  --data-1: #000000;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #0f0f0f;
+    --surface-bright: #1b1b1b;
+    --surface-dim: #161616;
+    --surface-high: #262626;
+    --on-surface: #e8e8e8;
+    --on-surface-variant: rgba(255, 255, 255, 0.62);
+    --on-surface-low: rgba(255, 255, 255, 0.11);
+    --stroke: rgba(255, 255, 255, 0.14);
+    --accent: #9dd2ff;     --accent-bg: #18202c;
+    --positive: #0ebc5f;   --positive-bg: #15241c;
+    --warning: #d9b566;    --warning-bg: #221f18;
+    --error: #ff6b66;      --error-bg: #29191a;
+    --data-1: #e0e0e0;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+figure { margin: 0; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 16px/27px var(--ff-sans);
+  -webkit-font-smoothing: antialiased;
+}
+main.lumi-root {
+  --page-px: 16px;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: 64px var(--page-px) 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2xl);
+  container-type: inline-size;
+  container-name: lumi;
+}
+@media (min-width: 560px) {
+  main.lumi-root { --page-px: 24px; padding: 72px var(--page-px) 64px; }
+}
+main.lumi-root > section { width: 100%; }
+main.lumi-root > :not(.pan-container), .lumi-card > *, .item > * { min-width: 0; max-width: 100%; }
+
+h1 {
+  font-size: 27px;
+  line-height: 38px;
+  font-weight: 400;
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+.intro {
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+h2 {
+  font-size: 21px;
+  line-height: 31px;
+  font-weight: 400;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+p, ul, ol { margin: 0 0 12px; }
+p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
+strong, b { font-weight: 600; }
+.tnum { font-family: var(--ff-num); font-variant-numeric: tabular-nums; }
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.23em;
+}
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.facts {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.facts:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container lumi (max-width: 520px) {
+  .facts:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fact {
+  background: var(--surface-bright);
+  border-radius: var(--r-l);
+  padding: 14px 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fact b {
+  display: block;
+  font-family: var(--ff-num);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.fact span {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--on-surface-variant);
+}
+
+.dual {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@container lumi (max-width: 480px) { .dual { grid-template-columns: 1fr; } }
+.dual > div {
+  background: var(--surface-bright);
+  border-radius: var(--r-l);
+  padding: 18px 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dual > div > .tag:first-child { margin-bottom: 10px; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-dim);
+  color: var(--on-surface);
+}
+.tag--pos { background: var(--positive-bg); color: var(--positive); }
+.tag--info { background: var(--accent-bg); color: var(--accent); }
+.tag--warn { background: var(--warning-bg); color: var(--warning); }
+
+.lumi-card {
+  width: 100%;
+  margin: 0;
+  background: var(--surface-bright);
+  border-radius: var(--r-card);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@container lumi (max-width: 420px) {
+  .lumi-card { border-radius: 26px; padding: 18px 16px; }
+}
+.persona-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+.persona-title {
+  font-size: 19px;
+  line-height: 29px;
+  font-weight: 500;
+  margin: 0;
+}
+.persona-sub {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+details.lumi-fold {
+  border-top: 1px solid var(--on-surface-low);
+}
+details.lumi-fold:first-of-type { border-top: 1px solid var(--on-surface-low); }
+details.lumi-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 500;
+}
+details.lumi-fold > summary::-webkit-details-marker { display: none; }
+.fold-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.chev {
+  color: var(--on-surface-variant);
+  transition: transform 150ms var(--ease);
+  flex-shrink: 0;
+}
+details.lumi-fold[open] > summary .chev { transform: rotate(180deg); }
+.fold-body { padding: 4px 0 14px; }
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  counter-increment: step;
+  font-size: 14.5px;
+  line-height: 23px;
+}
+.steps li::before {
+  content: counter(step);
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--surface-dim);
+  color: var(--on-surface);
+  font-family: var(--ff-num);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-txt { flex: 1; min-width: 0; }
+.prod {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.item-stack {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.item {
+  width: 100%;
+  margin: 0;
+  background: var(--surface-bright);
+  border-radius: var(--r-l);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.item h3 { font-size: 18px; line-height: 27px; font-weight: 500; margin: 0; }
+.item p { font-size: 15px; line-height: 24px; margin: 0; }
+.meta { font-size: 13px; line-height: 20px; color: var(--on-surface-variant); margin-top: 2px; }
+
+.callout {
+  width: 100%;
+  margin: 0;
+  background: var(--accent-bg);
+  border-radius: var(--r-well);
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.callout-title { font-size: 14px; font-weight: 600; color: var(--on-surface); }
+
+.pan-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-inline-start: 0;
+  margin-inline-end: calc(-1 * var(--page-px));
+  width: calc(100% + var(--page-px));
+  max-width: calc(100% + var(--page-px));
+}
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 22px; }
+th, td { text-align: right; padding: 10px 12px; vertical-align: top; }
+th:first-child, td:first-child { padding-inline-start: 0; }
+th:last-child, td:last-child { padding-inline-end: var(--page-px); }
+th { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); border-bottom: 1px solid var(--stroke); }
+td { border-top: 1px solid var(--on-surface-low); }
+tbody tr:first-child td { border-top: 0; }
+td:first-child { font-weight: 600; }
+@container lumi (max-width: 460px) {
+  th:first-child, td:first-child { position: sticky; inset-inline-start: 0; background: var(--surface); }
+}
+</style>
+</head>
+<body>
+<main class="lumi-root">
+
+  <header>
+    <h1>این درد کیاست؟ ماتریس ۵×۵×۵ کاربران TokenPocket و Transit</h1>
+    <p class="intro">تحلیل دقیق لحظه‌های اصطکاک واقعی در دو بانتی وب۳: قفل‌شدن استیبل‌کوین بدون گس بومی (TokenPocket) و تکه‌تکه‌شدن سرمایه میان ۳۱ بلاکچین (Transit)، به‌همراه ۳ قلاب ویدیوی ۶۰ ثانیه‌ای.</p>
+  </header>
+
+  <section class="facts" aria-label="ساختار ماتریس">
+    <div class="fact"><b>۵</b><span>منظر کاربری</span></div>
+    <div class="fact"><b>۲۵</b><span>محور درد</span></div>
+    <div class="fact"><b>۱۲۵</b><span>گام دقیق میدانی</span></div>
+    <div class="fact"><b>۳</b><span>قلاب ویدیو ۶۰ث</span></div>
+  </section>
+
+  <section>
+    <h2>دو درد اصلی در یک نگاه</h2>
+    <div class="dual">
+      <div>
+        <span class="tag tag--pos">TokenPocket</span>
+        <h3>پولم هست، ولی قفل است</h3>
+        <p class="meta">«USDT/USDC توی کیف‌پولمه، ولی توکن گس بومی (SOL/ETH/BNB/TRX) ندارم؛ پول خودمم تکون نمی‌خوره.» راه‌حل: پرداخت گس با استیبل‌کوین، ۲ انتقال روزانه رایگان هم‌شبکه و یارانه روزانه ترون.</p>
+      </div>
+      <div>
+        <span class="tag tag--info">Transit</span>
+        <h3>سرمایه‌ام وسط ۳۱ زنجیره پخش شده</h3>
+        <p class="meta">«بین تب‌ها، صرافی‌های غیرمتمرکز و بریج‌ها می‌پرم؛ زمان می‌سوزه و کارمزد پنهان می‌خوره.» راه‌حل: یک تجمیع‌گر چندزنجیره‌ای شامل Swap، Bridge، Limit Order و Perpetuals با کارمزد پایه ۰.۳٪.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>نقشه سریع انطباق درد با ۵ پرسونای کلیدی</h2>
+    <div class="pan-container">
+      <table>
+        <thead>
+          <tr>
+            <th>منظر</th>
+            <th>درد غالب TokenPocket</th>
+            <th>درد غالب Transit</th>
+            <th>تبدیل ۶۰ ثانیه</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>فریلنسر تازه‌کار</td>
+            <td>گیرکردن اولین دستمزد بدون گس</td>
+            <td>پراکندگی پرداخت روی چند شبکه</td>
+            <td>نجات پول قفل‌شده</td>
+          </tr>
+          <tr>
+            <td>اقتصاد تورمی / روزمره</td>
+            <td>معطلی حواله خرد TRON/SOL</td>
+            <td>ترس از گم‌شدن در بریج‌ها</td>
+            <td>صرفه‌جویی نقدی</td>
+          </tr>
+          <tr>
+            <td>تریدر چندشبکه‌ای</td>
+            <td>ازدست‌دادن فرصت به‌خاطر صفرشدن گس</td>
+            <td>اسلیپیج و جابه‌جایی بین تب‌ها</td>
+            <td>سرعت اجرا</td>
+          </tr>
+          <tr>
+            <td>مدیر تیم / کسب‌وکار</td>
+            <td>قفل‌شدن لیست حقوق روزمره</td>
+            <td>نبود دید واحد روی خزانه</td>
+            <td>ساده‌سازی عملیات</td>
+          </tr>
+          <tr>
+            <td>روان‌شناسی و UX</td>
+            <td>فلج تصمیم و خشم بی‌دلیل</td>
+            <td>خستگی توجه و خطای جابه‌جایی</td>
+            <td>وضوح لحظه «آها!»</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PERSPECTIVE 1 -->
+  <section class="lumi-card">
+    <div class="persona-head">
+      <span class="tag">منظر ۱ از ۵</span>
+      <h3 class="persona-title">فریلنسرهای بین‌المللی و تازه‌کارهای دریافت حقوق کریپتویی</h3>
+      <p class="persona-sub">کسی که پروژه را تحویل داده، استیبل‌کوین را در کیف‌پول می‌بیند، اما برای اولین نقدکردن یا انتقال، در دام گس بومی و شبکه‌های متعدد می‌افتد.</p>
+    </div>
+
+    <details class="lumi-fold" open>
+      <summary><span class="fold-label">۱. بار هیجانی و شناختی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">مشتری USDT می‌زند؛ لحظه خیال‌راحتی وقتی با خطای «گس کافی نیست» روبه‌رو می‌شود، ناگهان به اضطراب قفل‌شدن پول می‌رسد.</span></li>
+          <li><span class="step-txt">تازه‌کار فکر می‌کند کلاه سرش رفته یا کیف‌پولش خراب است، چون منطق بانکی می‌گوید کارمزد از خود مبلغ کم می‌شود.</span></li>
+          <li><span class="step-txt">مجبور است یک جست‌وجوی پراسترس درباره SOL، TRX یا ETH راه بیندازد تا بفهمد اصلاً چرا باید کوین دیگری بخرد.</span></li>
+          <li><span class="step-txt">اگر مشتری دوم روی شبکه دیگری پول بفرستد، مغز کاربر میان دو آدرس و دو اکوسیستم دچار سردرگمی فوری می‌شود.</span></li>
+          <li><span class="step-txt"><span class="prod">TokenPocket</span> با پرداخت گس از خود استیبل‌کوین این شوک روانی را همان ثانیه اول می‌شکند و حس کنترل را برمی‌گرداند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۲. هزینه مالی واقعی و پنهان</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">برای ارسال یک دستمزد خرد، کاربر مجبور می‌شود حداقل خرید یک صرافی را برای خرید توکن گس بومی پرداخت کند.</span></li>
+          <li><span class="step-txt">باقیمانده توکن گس پس از یک انتقال به‌صورت «غبار ارزی» در کیف‌پول می‌ماند و عملاً از دسترس خارج می‌شود.</span></li>
+          <li><span class="step-txt">خرید عجولانه گس از ربات‌های تلگرامی یا فروشنده‌های غیررسمی، اسپرید و کارمزد اضافی به فریلنسر تحمیل می‌کند.</span></li>
+          <li><span class="step-txt">تبدیل دستمزد بین شبکه دریافتی و شبکه صرافی مقصد، بدون مقایسه نرخ در یک جا، بخش محسوسی از حق‌الزحمه را می‌بلعد.</span></li>
+          <li><span class="step-txt"><span class="prod">TokenPocket</span> (۲ انتقال رایگان هم‌شبکه و یارانه روزانه ترون) و <span class="prod">Transit</span> (کارمزد شفاف ۰.۳٪) نشت پول را متوقف می‌کنند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۳. اتلاف زمان و اصطکاک عملیاتی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">یک کار ۲ دقیقه‌ای (ارسال دستمزد به صرافی) به‌خاطر نیاز به تأمین گس، به چند ساعت پیگیری و پیام به دوستان کشیده می‌شود.</span></li>
+          <li><span class="step-txt">وقتی دوست یا صرافی جواب نمی‌دهد، زمان پرداخت قبض یا هزینه روزمره فریلنسر به خطر می‌افتد.</span></li>
+          <li><span class="step-txt">تبدیل پول از یک بلاکچین به بلاکچین دیگر نیازمند بازکردن چندین تب بریج و سواپ و انتظار برای تأییدهای جداگانه است.</span></li>
+          <li><span class="step-txt">بازبینی پیوسته اکسپلوررها برای اطمینان از رسیدن پول بین دو ابزار مختلف، تمرکز کاری روز بعد را هم می‌سوزاند.</span></li>
+          <li><span class="step-txt"><span class="prod">Transit</span> کل زنجیره تبدیل را در یک پنجره واحد جمع می‌کند و <span class="prod">TokenPocket</span> توقف اضطراری برای گس را حذف می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۴. مانع فنی و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">جمله «توکن شما روی شبکه اشتباه است» یا «TRX ندارید» حس بی‌کفایتی فنی می‌دهد و کاربر را از کل وب۳ پس می‌زند.</span></li>
+          <li><span class="step-txt">جست‌وجوی راه‌حل‌های رایگان در گوگل، تازه‌کار را مستقیماً در معرض سایت‌های فیشینگ و کلاهبرداری قرار می‌دهد.</span></li>
+          <li><span class="step-txt">جابه‌جایی بین بریج‌های ناشناس برای یکسان‌کردن شبکه، ریسک امضای مجوزهای مخرب را بالا می‌برد.</span></li>
+          <li><span class="step-txt">ترس از انتخاب شبکه اشتباه هنگام ارسال به صرافی باعث می‌شود کاربر اصلاً از ترس خطا دست به پولش نزند.</span></li>
+          <li><span class="step-txt">ترکیب یک تجمیع‌گر شناخته‌شده مثل <span class="prod">Transit</span> و کیف‌پول دارای گس استیبل‌کوین <span class="prod">TokenPocket</span> مسیر خطاپذیر را حذف می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۵. زاویه فرصت و تبدیل (ویدیوی ۶۰ ثانیه‌ای)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">قاب اول با پیام خوشحال‌کننده واریز مشتری شروع شود و یک ثانیه بعد با اخطار قرمز کمبود گس متوقف شود.</span></li>
+          <li><span class="step-txt">دیالوگ واقعی مخاطب روی تصویر بنشیند: «این حقوق خودمه، پس چرا نمی‌تونم خرجش کنم؟»</span></li>
+          <li><span class="step-txt">نشان‌دادن کنتراست بصری بین ۴ تب شلوغ برای پیداکردن گس/بریج و یک صفحه ساده و تمیز.</span></li>
+          <li><span class="step-txt">تأکید مستقیم بر نفع فوری: گس با همان استیبل‌کوین، ۲ انتقال روزانه رایگان، و تبدیل چندشبکه‌ای در یک جا.</span></li>
+          <li><span class="step-txt">پایان با آرامش عملی: «دستمزدتو بدون التماس برای گس و بدون تب‌گردانی جابه‌جا کن.»</span></li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- PERSPECTIVE 2 -->
+  <section class="lumi-card">
+    <div class="persona-head">
+      <span class="tag">منظر ۲ از ۵</span>
+      <h3 class="persona-title">کاربران اقتصادهای تحت فشار ارزی و پرداخت‌های روزمره با استیبل‌کوین</h3>
+      <p class="persona-sub">مخاطب پرمصرف TRON/USDT و Solana که با استیبل‌کوین خرید می‌کند، حواله می‌فرستد و هر سنت کارمزد یا هر ساعت تأخیر برایش مهم است.</p>
+    </div>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۱. بار هیجانی و شناختی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">در صف خرید، کافه یا تسویه با فروشنده، متوقف‌شدن تراکنش به‌خاطر نبود TRX یا SOL باعث شرمندگی اجتماعی فوری می‌شود.</span></li>
+          <li><span class="step-txt">کاربر پول را به‌عنوان ذخیره ارزش نقدی می‌بیند، نه سرمایه‌گذاری پیچیده؛ پس منطق «توکن جدا برای جابه‌جایی» را ناعادلانه می‌داند.</span></li>
+          <li><span class="step-txt">تفاوت قیمت یا شبکه بین فروشنده (مثلاً TRON) و خریدار (مثلاً Solana) تنش ارتباطی بین دو طرف ایجاد می‌کند.</span></li>
+          <li><span class="step-txt">فشار تورمی باعث می‌شود کاربر روی سرعت تسویه حساسیت مضاعف داشته باشد و از معطلی مضطرب شود.</span></li>
+          <li><span class="step-txt"><span class="prod">TokenPocket</span> با یارانه روزانه ترون و انتقال رایگان هم‌شبکه، این تنش روزمره را به تجربه شبیه کارت‌به‌کارت نزدیک می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۲. هزینه مالی واقعی و پنهان</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">در حواله‌های خرد روزمره، کارمزد ثابت شبکه ترون می‌تواند نسبت غیرمنطقی به اصل مبلغ پیدا کند.</span></li>
+          <li><span class="step-txt">وقتی کاربر برای یک پرداخت ساده مجبور به تهیه TRX است، عملاً مالیات پنهان روی نقدشوندگی خودش می‌پردازد.</span></li>
+          <li><span class="step-txt">جابه‌جایی میان صرافی‌های واسطه فقط برای تبدیل شبکه USDT، دو یا سه بار کارمزد برداشت می‌سازد.</span></li>
+          <li><span class="step-txt">کارمزدهای پنهان بریج‌های نامعتبر در پرداخت‌های کوچک، سود حفظ ارزش استیبل‌کوین را می‌خورد.</span></li>
+          <li><span class="step-txt">یارانه روزانه ترون و ۲ انتقال رایگان <span class="prod">TokenPocket</span> در کنار <span class="prod">Transit</span> هزینه خرد روزانه را قابل‌پیش‌بینی می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۳. اتلاف زمان و اصطکاک عملیاتی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">فرآیند «ابتدا گس بخر، بعد بفرست» پرداخت ۱۰ ثانیه‌ای را به یک کار چندمرحله‌ای روی گوشی تبدیل می‌کند.</span></li>
+          <li><span class="step-txt">روی اینترنت کند موبایل، بازکردن چند اپ و تب مختلف برای بریج، خطای بارگذاری و اتلاف زمان ایجاد می‌کند.</span></li>
+          <li><span class="step-txt">انتظار برای تأیید حواله به خانواده یا تأمین‌کننده وقتی شبکه عوض می‌شود، استرس پیگیری ایجاد می‌کند.</span></li>
+          <li><span class="step-txt">کاربر مجبور است موجودی‌اش را در ذهنش میان چند کیف‌پول و شبکه جمع‌بندی کند تا بفهمد چقدر پول آزاد دارد.</span></li>
+          <li><span class="step-txt"><span class="prod">Transit</span> مسیرهای چندزنجیره‌ای را در یک جریان موبایلی یکپارچه خلاصه می‌کند و زمان اجرا را پایین می‌آورد.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۴. مانع فنی و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">اصطلاحاتی مثل Energy، Bandwidth یا Rent Exemption برای کاربر روزمره شبیه زبان بیگانه است.</span></li>
+          <li><span class="step-txt">اگر کاربر اشتباهاً USDT را روی شبکه متفاوتی بفرستد، اعتمادش به کل ابزارهای غیرحضانتی از بین می‌رود.</span></li>
+          <li><span class="step-txt">نیاز به نصب چند افزونه یا اپ بریج جداگانه، احتمال خطای امنیتی روی گوشی شخصی را بیشتر می‌کند.</span></li>
+          <li><span class="step-txt">کاربر به ابزارهایی که کارمزد را قبل از تأیید شفاف نشان نمی‌دهند بی‌اعتماد است.</span></li>
+          <li><span class="step-txt">پرداخت مستقیم گس از استیبل‌کوین در <span class="prod">TokenPocket</span> و کارمزد پایه روشن ۰.۳٪ در <span class="prod">Transit</span> این ابهام را حذف می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۵. زاویه فرصت و تبدیل (ویدیوی ۶۰ ثانیه‌ای)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">شروع با لحظه ملموس پرداخت خرد: کاربر روی دکمه ارسال می‌زند و گیر می‌افتد، در حالی که فروشنده منتظر است.</span></li>
+          <li><span class="step-txt">مقایسه ساده و سریع: «لازم نیست برای خرج‌کردن دلار، دنبال پولِ خردِ شبکه بگردی.»</span></li>
+          <li><span class="step-txt">نشان‌دادن کاربرد مستقیم ۲ انتقال رایگان روزانه برای کسی که هفته‌ای چند بار حواله خرد می‌زند.</span></li>
+          <li><span class="step-txt">تصویرسازی کوتاه از تبدیل بدون دردسر USDT از یک شبکه به شبکه دیگر در همان اپلیکیشن.</span></li>
+          <li><span class="step-txt">دعوت به اقدام شفاف بر پایه آزادی مالی روزمره، نه شعارهای فنی کریپتویی.</span></li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- PERSPECTIVE 3 -->
+  <section class="lumi-card">
+    <div class="persona-head">
+      <span class="tag">منظر ۳ از ۵</span>
+      <h3 class="persona-title">معامله‌گران فعال چندشبکه‌ای (Multichain Traders / DeFi)</h3>
+      <p class="persona-sub">کاربری که نقدینگی‌اش بین Solana، Ethereum، BNB، Bitcoin و شبکه‌های دیگر پخش است و ثانیه‌ها، اسلیپیج و اجرای تمیز سرنوشت معامله‌اش را می‌سازند.</p>
+    </div>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۱. بار هیجانی و شناختی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">دیدن فرصت ورود یا خروج سریع و گیرکردن در صف تأمین گس، حس پشیمانی و خشم لحظه‌ای شدیدی می‌سازد.</span></li>
+          <li><span class="step-txt">بازداشتن ۱۵ تب صرافی غیرمتمرکز، بریج و نمودار باعث ازدست‌رفتن تمرکز و خطای محاسباتی در حجم معامله می‌شود.</span></li>
+          <li><span class="step-txt">جابه‌جایی پیوسته بین ابزارها در بازار پرنوسان، کاربر را به سمت تصمیم‌های هیجانی و انتقام‌جویانه هل می‌دهد.</span></li>
+          <li><span class="step-txt">پراکندگی سرمایه بین ۳۱ زنجیره باعث می‌شود تریدر تصویر لحظه‌ای و دقیق از نقدینگی آزاد خود نداشته باشد.</span></li>
+          <li><span class="step-txt"><span class="prod">Transit</span> با جمع‌کردن Swap، Bridge، Limit Order و Perpetuals در یک میز کار، این شلوغی ذهنی را کنترل می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۲. هزینه مالی واقعی و پنهان</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">در مسیرهای دستی، کاربر بدون مقایسه تجمیع‌گرها اسلیپیج بالاتر و مسیرهای کم‌نقدینگی را ناخواسته قبول می‌کند.</span></li>
+          <li><span class="step-txt">پرداخت چندباره کارمزد بریج و سواپ جداگانه، لبه سود معاملات کوتاه‌مدت را به‌مرور می‌فرساید.</span></li>
+          <li><span class="step-txt">صفرشدن ناگهانی توکن گس روی یک زنجیره باعث می‌شود تریدر نتواند در نقطه خروج مطلوب سفارش ببندد.</span></li>
+          <li><span class="step-txt">نگه‌داشتن توکن‌های گس مختلف روی زنجیره‌های متعدد، بخش قابل‌توجهی از سرمایه را در معرض نوسان غیرضروری می‌گذارد.</span></li>
+          <li><span class="step-txt">کارمزد پایه ۰.۳٪ <span class="prod">Transit</span> همراه با مسیریابی بهینه و گس استیبل‌کوینی <span class="prod">TokenPocket</span> هزینه‌ها را شفاف و یکپارچه می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۳. اتلاف زمان و اصطکاک عملیاتی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">هر بار جابه‌جایی سرمایه از Solana به Ethereum یا BNB یعنی اتصال دوباره کیف‌پول، انتخاب شبکه و امضای چندگانه.</span></li>
+          <li><span class="step-txt">در زمان اوج نوسان بازار، هر دقیقه تأخیر در یافتن بریج سالم مساوی است با ورود در قیمت نامناسب.</span></li>
+          <li><span class="step-txt">نداشتن Limit Order یکپارچه مجبور می‌کند تریدر مدام پای چارت بیدار بماند و قیمت را دستی چک کند.</span></li>
+          <li><span class="step-txt">وقتی سرمایه بین اسپات و فیوچرز در دو پلتفرم جداست، انتقال مارجین برای جلوگیری از لیکوئیدشدن کُند می‌شود.</span></li>
+          <li><span class="step-txt"><span class="prod">Transit</span> Swap، Bridge، Limit Order و Perpetuals را روی یک سطح واحد می‌آورد تا زمان جابه‌جایی نزدیک به صفر شود.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۴. مانع فنی و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">استفاده از ده‌ها بریج و صرافی غیرمتمرکز مختلف، سطح حمله و مجوزهای باز روی کیف‌پول را به‌شدت افزایش می‌دهد.</span></li>
+          <li><span class="step-txt">تریدر نگران است روی یک قرارداد جعلی کلیک کند که در شلوغی تب‌ها شبیه ابزار اصلی به نظر می‌رسد.</span></li>
+          <li><span class="step-txt">در نوسان بالا، خطاهای نامشخص RPC یا شکست تراکنش به دلیل کمبود گس، اعتماد به اجرای سفارش را پایین می‌آورد.</span></li>
+          <li><span class="step-txt">مقایسه دستی شفافیت کارمزد بین چندین ابزار جداگانه هنگام معامله عملاً ناممکن است.</span></li>
+          <li><span class="step-txt">اتکا به یک تجمیع‌گر واحد مثل <span class="prod">Transit</span> تعداد نقاط تماس و امضای خطرناک را در یک گردش کار روزانه کم می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۵. زاویه فرصت و تبدیل (ویدیوی ۶۰ ثانیه‌ای)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">شروع با تصویر واقعی صفحه شلوغ تریدر: تب بریج، تب سواپ، تب چارت، و یک پنجره خطای «No Gas».</span></li>
+          <li><span class="step-txt">استفاده از زمان‌سنج بصری: چند ثانیه در روش سنتی هدر می‌رود تا سرمایه از یک زنجیره به معامله بعدی برسد؟</span></li>
+          <li><span class="step-txt">یک حرکت پاکسازی تصویر: بستن همه تب‌ها و باقی‌ماندن فقط یک داشبورد <span class="prod">Transit</span> برای ۳۱ بلاکچین.</span></li>
+          <li><span class="step-txt">نشان‌دادن ترکیب کامل: سواپ + بریج + لیمیت اوردر + پرپچوال بدون ترک صفحه.</span></li>
+          <li><span class="step-txt">پیام نهایی حرفه‌ای و کوتاه: «تمرکزت روی معامله باشد، نه روی لوله‌کشی بین شبکه‌ها.»</span></li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- PERSPECTIVE 4 -->
+  <section class="lumi-card">
+    <div class="persona-head">
+      <span class="tag">منظر ۴ از ۵</span>
+      <h3 class="persona-title">صاحبان کسب‌وکار و ادمین‌های تیم‌های وب۳</h3>
+      <p class="persona-sub">تیم‌هایی که دستمزد پیمانکاران و پرداخت‌های خرد را میان چند شبکه و چندین آدرس انجام می‌دهند و اصطکاک عملیاتی مستقیماً سودشان را می‌خورد.</p>
+    </div>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۱. بار هیجانی و شناختی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">روز تسویه حقوق، یک ادمین مجبور است ده پیام از اعضای تیم را مدیریت کند که هرکدام روی یک شبکه پول می‌خواهند.</span></li>
+          <li><span class="step-txt">اگر فقط یک پرداخت به‌خاطر نبود گس بومی بماند، تنش اعتماد میان مدیر و پیمانکار سریعاً بالا می‌گیرد.</span></li>
+          <li><span class="step-txt">ادمین باید به‌طور مداوم در ذهنش ثبت کند کدام کیف‌پول شرکت چقدر TRX، ETH یا SOL ذخیره دارد.</span></li>
+          <li><span class="step-txt">استرس ارسال اشتباه شبکه روی مبالغ تیمی بسیار بالاتر از یک تراکنش شخصی است.</span></li>
+          <li><span class="step-txt">حذف وابستگی به گس بومی با <span class="prod">TokenPocket</span> و تجمیع مسیر در <span class="prod">Transit</span> فشار ذهنی روز تسویه را سبک می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۲. هزینه مالی واقعی و پنهان</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">تکرار پرداخت‌های خرد بدون بهینه‌سازی گس، جمع کارمزد ماهانه تیم را بی‌سروصدا بزرگ می‌کند.</span></li>
+          <li><span class="step-txt">ساعت کاری ادمینی که صرف جابه‌جایی دستی میان بریج‌ها و خرید توکن گس می‌شود، هزینه مستقیم حقوقی است.</span></li>
+          <li><span class="step-txt">تکه‌تکه‌ماندن موجودی خزانه روی چندین زنجیره، مدیریت نقدینگی آزاد را دشوار و پرهزینه می‌کند.</span></li>
+          <li><span class="step-txt">خطای نرخ تبدیل در مسیرهای غیراستاندارد، گزارش حسابداری ماهانه را دچار اختلاف و دوباره‌کاری می‌کند.</span></li>
+          <li><span class="step-txt">یارانه روزانه ترون و انتقال رایگان <span class="prod">TokenPocket</span> با کارمزد پایه ۰.۳٪ <span class="prod">Transit</span> هزینه عملیاتی را قابل محاسبه نگه می‌دارد.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۳. اتلاف زمان و اصطکاک عملیاتی</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">هر بار اضافه‌شدن یک پیمانکار جدید با شبکه متفاوت، کل چک‌لیست پرداخت تیم را دوباره می‌شکند.</span></li>
+          <li><span class="step-txt">تیم برای تسویه یک دور حقوقی، میان چند ابزار سواپ، بریج و داشبورد کیف‌پول رفت‌وآمد می‌کند.</span></li>
+          <li><span class="step-txt">پیگیری «پول رسید یا نه؟» وقتی تراکنش در میانه بریج گیر کرده، وقت مدیر و پیمانکار هر دو را می‌گیرد.</span></li>
+          <li><span class="step-txt">تنظیم دوباره ذخایر گس بومی روی چند شبکه مختلف، یک کار تکراری و بی‌ارزش هفتگی است.</span></li>
+          <li><span class="step-txt">یکپارچه‌سازی تبدیل و انتقال بین ۳۱ شبکه روی <span class="prod">Transit</span> و پرداخت استیبل‌کوینی روی <span class="prod">TokenPocket</span> چرخه تسویه را کوتاه می‌کند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۴. مانع فنی و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">آموزش‌دادن تیم‌های غیرفنی درباره نحوه نگه‌داشتن گس بومی، منبع همیشگی تیکت پشتیبانی داخلی است.</span></li>
+          <li><span class="step-txt">پخش‌شدن عملیات مالی در چندین ابزار ناشناس، ریسک خطای انسانی و حسابرسی ضعیف را بالا می‌برد.</span></li>
+          <li><span class="step-txt">مدیران مالی به ابزارهایی نیاز دارند که ساختار کارمزدشان ساده و قابل ثبت در دفاتر باشد.</span></li>
+          <li><span class="step-txt">قطع‌شدن جریان پرداخت در لحظات حساس، اعتبار حرفه‌ای برند نزد پیمانکاران را خدشه‌دار می‌کند.</span></li>
+          <li><span class="step-txt">ساده‌کردن فرآیند روی دو ابزار مشخص باعث می‌شود حتی عضو تازه‌وارد هم با کمترین آموزش پرداخت بگیرد.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۵. زاویه فرصت و تبدیل (ویدیوی ۶۰ ثانیه‌ای)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">روایت از زاویه ادمین خسته در روز حقوق: «سولانا؟ ترون؟ اتریوم؟ همشون فقط پولشونو می‌خوان!»</span></li>
+          <li><span class="step-txt">نشان‌دادن تبدیل یک فرآیند چندابزاری به دو مرحله کوتاه: نقدکردن/هماهنگ‌سازی در <span class="prod">Transit</span> و ارسال با گس استیبل‌کوین.</span></li>
+          <li><span class="step-txt">مقایسه ساده حجم پشتیبانی تیمی قبل و بعد از حذف خطای نبود گس بومی.</span></li>
+          <li><span class="step-txt">برجسته‌کردن شفافیت کارمزد پایه ۰.۳٪ برای گزارش‌گیری تمیزتر کسب‌وکار.</span></li>
+          <li><span class="step-txt">ختم ویدیو با پیام عملیاتی: «تیم را روی شبکه‌ای که دوست دارند پرداخت کن، بدون آشوب درون‌تیمی.»</span></li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- PERSPECTIVE 5 -->
+  <section class="lumi-card">
+    <div class="persona-head">
+      <span class="tag">منظر ۵ از ۵</span>
+      <h3 class="persona-title">مدیران UX، روان‌شناسان رفتار مالی و طراحان محصول</h3>
+      <p class="persona-sub">نگاه تخصصی به اصطکاک شناختی، طراحی پیش‌فرض‌های ذهنی، اثر تکه-تکه شدن توجه و چرا کاربران واقعی در وب۳ ریزش می‌کنند.</p>
+    </div>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۱. بار هیجانی و شناختی (اصطکاک تصمیم)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">خطای کمبود گس مصداق کلاسیک «نقض مدل ذهنی» است: کاربر پول را واحد یکپارچه می‌داند، نه دارایی دوپارچه.</span></li>
+          <li><span class="step-txt">وقتی برای یک هدف واحد (انتقال پول) کاربر به خرید ابزار واسط مجبور شود، پدیده «گسست توجه» و ریزش اتفاق می‌افتد.</span></li>
+          <li><span class="step-txt">پخش‌شدن دارایی بین ۳۱ شبکه، بار حافظه کاری را از ظرفیت طبیعی ذهن عبور می‌دهد و فلج تصمیم می‌سازد.</span></li>
+          <li><span class="step-txt">هر تغییر زمینه (Context Switch) میان تب‌ها، حس کنترل فردی را کم می‌کند و خستگی شناختی انباشته می‌سازد.</span></li>
+          <li><span class="step-txt"><span class="prod">TokenPocket</span> و <span class="prod">Transit</span> هر دو با حذف یک تصمیم زائد، فاصله بین «نیت» و «انجام» را کوتاه می‌کنند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۲. هزینه مالی واقعی و پنهان (رفتار اقتصادی)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">در روان‌شناسی مالی، «درد پرداخت پنهان» از کارمزد شفاف آزاردهنده‌تر است چون حس فریب‌خوردگی ایجاد می‌کند.</span></li>
+          <li><span class="step-txt">وقتی کارمزد بین گس بومی، بریج و اسلیپیج تقسیم می‌شود، کاربر نمی‌تواند ارزش واقعی معامله را ارزیابی کند.</span></li>
+          <li><span class="step-txt">اصطکاک اضافی باعث می‌شود کاربر برای فرار از سردرگمی، اولین مسیر پیش‌رو را بپذیرد حتی اگر گران‌تر باشد.</span></li>
+          <li><span class="step-txt">حسابداری ذهنی (Mental Accounting) با نگه‌داشتن باقی‌مانده گس روی چندین شبکه، حس ازدست‌رفتن پول خرد می‌سازد.</span></li>
+          <li><span class="step-txt">اعلام ساده کارمزد ۰.۳٪ در <span class="prod">Transit</span> و پرداخت گس با همان استیبل‌کوین در <span class="prod">TokenPocket</span> شفافیت شناختی می‌آفریند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۳. اتلاف زمان و اصطکاک عملیاتی (طراحی جریان)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">هر مرحله اضافی در قیف پرداخت، نرخ رهاسازی را به‌طور تصاعدی بالا می‌برد حتی اگر خود مرحله کوچک باشد.</span></li>
+          <li><span class="step-txt">تکرار انتخاب شبکه و کیف‌پول در هر تب، حس «کار با ماشین پیچیده» به کاربر می‌دهد نه محصول مالی مدرن.</span></li>
+          <li><span class="step-txt">زمانی که سیستم به کاربر خطایی می‌دهد بدون اینکه راه‌حل درون‌صفحه‌ای بدهد، اعتماد رفتاری قطع می‌شود.</span></li>
+          <li><span class="step-txt">طراحی مطلوب وب۳ زمانی است که پیچیدگی زیرساخت پشت صحنه بماند و فقط قصد کاربر روی صحنه دیده شود.</span></li>
+          <li><span class="step-txt">تجمیع ۴ ابزار اصلی معامله در <span class="prod">Transit</span> و حل درون‌صفحه‌ای گس در <span class="prod">TokenPocket</span> دقیقا همین اصل UX را اجرا می‌کنند.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۴. مانع فنی و اعتماد</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">کابران تازه‌کار در مواجهه با هشدارهای قرمز فنی، خودشان را مقصر می‌دانند و این احساس شرم باعث ترک دائمی محصول می‌شود.</span></li>
+          <li><span class="step-txt">تکثیر تب‌ها و لینک‌های خارجی، اصل «امنیت مبتنی بر پیش‌بینی‌پذیری» را می‌شکند.</span></li>
+          <li><span class="step-txt">هر بار امضای تراکنش نامفهوم در یک ابزار جدید، حساسیت امنیتی کاربر را فرسوده می‌کند (Alert Fatigue).</span></li>
+          <li><span class="step-txt">ایجاد حس تسلط از طریق سادگی واقعی بسیار ماندگارتر از تبلیغ ویژگی‌های فنی است.</span></li>
+          <li><span class="step-txt">ترکیب پیام «پول من واقعاً در دسترس است» با یک رابط واحد، اعتماد رفتاری پایدار می‌سازد.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="lumi-fold">
+      <summary><span class="fold-label">۵. زاویه فرصت و تبدیل (ویدیوی ۶۰ ثانیه‌ای)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+        <ol class="steps">
+          <li><span class="step-txt">تبدیل اصطکاک نامرئی به یک تصویر ملموس: مثل خرید با کارت بانکی که از شما بخواهد یک ژتون مخصوص هم همراه داشته باشید.</span></li>
+          <li><span class="step-txt">به‌کارگیری تضاد فوری (Before/After) بدون مقدمه‌چینی برای ساختن لحظه «آها!» در ۱۰ ثانیه اول.</span></li>
+          <li><span class="step-txt">نشان‌دادن صرفه‌جویی در توجه و آرامش ذهن به‌جای صرفاً ردیف‌کردن ویژگی‌های فنی محصول.</span></li>
+          <li><span class="step-txt">تکیه بر حس بی‌قدرتی آزاردهنده‌ای که مخاطب قبلاً تجربه کرده تا همدلی سریع شکل بگیرد.</span></li>
+          <li><span class="step-txt">پایان ویدیو با یک جمله به‌یادماندنی که تفاوت بین «زیرساخت» و «تجربه کاربری» را در ذهن حک کند.</span></li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- 3 HOOKS -->
+  <section>
+    <h2>۳ قلاب غیرکلیشه‌ای برای ویدیوهای ۶۰ ثانیه‌ای</h2>
+    <div class="item-stack">
+      <article class="item">
+        <span class="tag tag--pos">TokenPocket · گس بومی</span>
+        <h3>«تصور کن کارت بانکی‌ات پر است، ولی دستگاه می‌گوید باید با سکه جداگانه کارمزد بدهی.»</h3>
+        <p>شروع مستقیم با مقایسه بصری صف خرید و اخطار قرمز کمبود گس روی USDT. نمایش پرداخت گس از همان استیبل‌کوین، ۲ انتقال رایگان روزانه هم‌شبکه و یارانه روزانه ترون به‌عنوان راه خلاصی فوری از قفل‌شدن پول خودت.</p>
+        <p class="meta">زاویه: نقض مدل ذهنی + رهایی از خشم بی‌دلیل</p>
+      </article>
+      <article class="item">
+        <span class="tag tag--info">Transit · تجمیع ۳۱ زنجیره</span>
+        <h3>«مشکل تو کارمزد نیست؛ این است که برای جابه‌جایی پول خودت، پنج‌بار وسط اینترنت آدرس عوض می‌کنی.»</h3>
+        <p>نمای سریع بستن تب‌های پراکنده بریج، سواپ و چارت و باقی‌ماندن روی یک صفحه واحد <span class="prod">Transit</span> که Swap، Bridge، Limit Order و Perpetuals را روی ۳۱ بلاکچین با کارمزد پایه ۰.۳٪ یکجا جمع می‌کند.</p>
+        <p class="meta">زاویه: هزینه پنهان جابه‌جایی زمینه (Context Switch)</p>
+      </article>
+      <article class="item">
+        <span class="tag tag--warn">ترکیبی · روان‌شناسی اصطکاک</span>
+        <h3>«وب۳ از نبود پول نمی‌ترسد؛ از ۳ ثانیه مکثی می‌ترسد که حس می‌کنی پولت دست خودت نیست.»</h3>
+        <p>قلاب روان‌شناختی مشترک: کنار هم گذاشتن دو صحنه کوتاه — یکی گیرکردن دستمزد به‌خاطر نبود گس و دیگری گم‌شدن سرمایه بین شبکه‌ها — و بستن داستان با حذف کامل اصطکاک تصمیم بین نیت تا اجرا.</p>
+        <p class="meta">زاویه: همدلی شناختی + لحظه «آها!» در ۱۰ ثانیه اول</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="callout">
+    <span class="callout-title">یادداشت روش‌شناختی</span>
+    <span>این گزارش بر پایه داده‌های واقعی محصولاتی که در بریف بانتی مشخص کرده‌ای تهیه شده و هیچ آمار ساختگی یا توصیه مالی در آن نیامده است. تمام ۱۲۵ گام در ۵ آکاردئون بدون جاوااسکریپت (`details/summary`) چیده شده‌اند تا روی موبایل و دسکتاپ سریع و تمیز اسکن شوند.</span>
+  </section>
+
+</main>
+</body>
+</html>
