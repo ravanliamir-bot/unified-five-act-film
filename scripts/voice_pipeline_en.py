@@ -195,7 +195,7 @@ def run_rvc_inference(
         raise FileNotFoundError(f"Official RVC CLI not found: {official_cli}")
 
     cmd = [
-        str(rvc_python.resolve()),
+        str(rvc_python.absolute()),
         "-m",
         "infer.cli",
         "--model",
@@ -210,8 +210,6 @@ def run_rvc_inference(
         f0_method,
         "--index-rate",
         str(index_rate if index_path else 0),
-        "--filter-radius",
-        str(filter_radius),
         "--resample-sr",
         "0",
         "--rms-mix-rate",
