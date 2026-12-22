@@ -3,11 +3,11 @@
 English Voiceover Pipeline for unified-five-act-film (GitHub Actions Standard).
 
 Locked Pipeline (NO Fish Audio — strictly forbidden):
-  Google Gemini TTS (prebuilt character voice: Iapetus, en-US)
+  Google Gemini TTS (prebuilt character voice: Iapetus, en-US) + Style Prompt
     -> FFmpeg pre-filter (highpass=75Hz, lowpass=11kHz)
     -> RVC HMK_v3 inference (rmvpe, index_rate=0.70, filter_radius=3, protect=0.33, pitch=0)
     -> V3.2 Studio Mic Presence Mastering Chain (loudnorm I=-13, TP=-1.2, LRA=9)
-    -> Optional timing fit & mux into Act 6 (18.0s - 30.0s) of rendered 30s MP4
+    -> Mix with V2 30s horror-action score & heavy heartbeat SFX bed + mux into 30s MP4
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -60,17 +61,41 @@ def get_audio_duration(path: Path) -> float:
     return float(out)
 
 
-def synthesize_gemini_tts(text: str, out_pcm: Path, api_key: str, voice_name: str = LOCKED_VOICE_NAME) -> float:
-    """Call Google Gemini TTS API with locked prebuilt voice Iapetus and save raw 24kHz s16le PCM."""
+def clean_script_for_tts(text: str) -> str:
+    """Convert inline pause tags like [0.4s pause] / [0.8s pause] / [0.7s dead silence] into natural TTS ellipses."""
+    cleaned = re.sub(r"\[[^\]]*?(?:0\.[4-9]|1\.\d|dead\s*silence)[^\]]*?\]", " ... ... ", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
+def synthesize_gemini_tts(
+    text: str,
+    out_pcm: Path,
+    api_key: str,
+    voice_name: str = LOCKED_VOICE_NAME,
+    style_prompt: str = "",
+) -> float:
+    """Call Google Gemini TTS API with locked prebuilt voice Iapetus + optional style prompt."""
     if voice_name != LOCKED_VOICE_NAME:
         raise ValueError(f"Voice is locked to '{LOCKED_VOICE_NAME}'; got '{voice_name}'")
+
+    script_clean = clean_script_for_tts(text)
+    if style_prompt.strip():
+        prompt_text = (
+            f"Read the following script verbatim using this exact delivery style "
+            f"(do NOT read the style instructions aloud):\n\n"
+            f"Style: {style_prompt.strip()}\n\n"
+            f"Script:\n{script_clean}"
+        )
+    else:
+        prompt_text = script_clean
 
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
         f"{DEFAULT_TTS_MODEL}:generateContent?key={api_key}"
     )
     payload = {
-        "contents": [{"parts": [{"text": text.strip()}]}],
+        "contents": [{"parts": [{"text": prompt_text}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
@@ -201,7 +226,7 @@ def run_rvc_inference(
     run(cmd, cwd=rvc_repo, env=env)
 
 
-def trim_and_master(rvc_wav: Path, mastered_wav: Path, max_slot_sec: float = 11.6) -> float:
+def trim_and_master(rvc_wav: Path, mastered_wav: Path, max_slot_sec: float = 17.8) -> float:
     trimmed = mastered_wav.parent / f"{mastered_wav.stem}_trimmed.wav"
     run(
         [
@@ -216,7 +241,7 @@ def trim_and_master(rvc_wav: Path, mastered_wav: Path, max_slot_sec: float = 11.
             "areverse,"
             "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB,"
             "areverse,"
-            "apad=pad_dur=0.06",
+            "apad=pad_dur=0.08",
             "-ar",
             "48000",
             "-ac",
@@ -227,7 +252,7 @@ def trim_and_master(rvc_wav: Path, mastered_wav: Path, max_slot_sec: float = 11.
     dur = get_audio_duration(trimmed)
     tempo_filter = ""
     if dur > max_slot_sec:
-        ratio = min(1.22, dur / max_slot_sec)
+        ratio = min(1.30, dur / max_slot_sec)
         tempo_filter = f"atempo={ratio:.3f},"
         print(f"Applying gentle atempo={ratio:.3f} to fit {dur:.2f}s into {max_slot_sec:.2f}s slot", flush=True)
 
@@ -253,50 +278,99 @@ def trim_and_master(rvc_wav: Path, mastered_wav: Path, max_slot_sec: float = 11.
     return final_dur
 
 
-def mux_into_act6(video_in: Path, voice_wav: Path, video_out: Path, start_ms: int = 18000) -> None:
-    run(
-        [
-            "ffmpeg",
-            "-y",
-            "-v",
-            "error",
-            "-i",
-            str(video_in),
-            "-i",
-            str(voice_wav),
-            "-filter_complex",
-            f"[1:a]adelay={start_ms}|{start_ms},apad=whole_dur=30[aout]",
-            "-map",
-            "0:v:0",
-            "-map",
-            "[aout]",
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-ar",
-            "48000",
-            "-t",
-            "30",
-            "-movflags",
-            "+faststart",
-            str(video_out),
-        ]
-    )
+def mux_into_video(
+    video_in: Path,
+    voice_wav: Path,
+    video_out: Path,
+    start_ms: int = 0,
+    score_wav: Path | None = None,
+) -> None:
+    if score_wav and score_wav.exists():
+        # Clean mix: voice dominates clearly while the V2 horror-action score + heavy heartbeat
+        # still punches underneath via gentle sidechain-like ducking.
+        run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(video_in),
+                "-i",
+                str(voice_wav),
+                "-i",
+                str(score_wav),
+                "-filter_complex",
+                f"[1:a]adelay={start_ms}|{start_ms},apad=whole_dur=30[v_raw];"
+                f"[v_raw]asplit=2[v_sc][v_mix];"
+                f"[2:a]volume=0.82[s_raw];"
+                f"[s_raw][v_sc]sidechaincompress=threshold=0.05:ratio=4:attack=15:release=220[s_duck];"
+                f"[s_duck][v_mix]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]",
+                "-map",
+                "0:v:0",
+                "-map",
+                "[aout]",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-ar",
+                "48000",
+                "-t",
+                "30",
+                "-movflags",
+                "+faststart",
+                str(video_out),
+            ]
+        )
+    else:
+        run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(video_in),
+                "-i",
+                str(voice_wav),
+                "-filter_complex",
+                f"[1:a]adelay={start_ms}|{start_ms},apad=whole_dur=30[aout]",
+                "-map",
+                "0:v:0",
+                "-map",
+                "[aout]",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-ar",
+                "48000",
+                "-t",
+                "30",
+                "-movflags",
+                "+faststart",
+                str(video_out),
+            ]
+        )
     print(f"Muxed video ready: {video_out}", flush=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="English Google Gemini TTS (Iapetus) + RVC HMK_v3 + V3.2 Mastering Pipeline"
+        description="English Google Gemini TTS (Iapetus) + Style Prompt + RVC HMK_v3 + V3.2 Mastering"
     )
-    parser.add_argument("--text", required=True, help="English narration script for Act 6")
+    parser.add_argument("--text", required=True, help="English narration script")
+    parser.add_argument("--style-prompt", default="", help="Gemini TTS director style prompt")
     parser.add_argument("--variant", required=True, choices=["tokenpocket", "transit"])
     parser.add_argument("--out-dir", default="out/voice_en")
-    parser.add_argument("--video-in", help="Optional silent 30s MP4 to mux voice into at 18.0s")
+    parser.add_argument("--video-in", help="Optional silent 30s MP4 to mux voice into")
     parser.add_argument("--video-out", help="Optional output voiced MP4 path")
+    parser.add_argument("--score-wav", help="Optional 30s horror-action score + heavy heartbeat SFX WAV")
     parser.add_argument("--rvc-repo", default=os.environ.get("HMK_RVC_REPO", "./rvc_repo"))
     parser.add_argument("--rvc-venv", default=os.environ.get("HMK_RVC_VENV", "./rvc_infer_env"))
     parser.add_argument("--model-dir", default=os.environ.get("HMK_MODEL_DIR", "./downloads/rvc_model_v3"))
@@ -306,7 +380,8 @@ def main() -> None:
     parser.add_argument("--filter-radius", type=int, default=3)
     parser.add_argument("--protect", type=float, default=0.33)
     parser.add_argument("--f0-up-key", type=int, default=0)
-    parser.add_argument("--start-ms", type=int, default=18000)
+    parser.add_argument("--start-ms", type=int, default=0)
+    parser.add_argument("--max-slot-sec", type=float, default=17.8)
     args = parser.parse_args()
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -322,8 +397,14 @@ def main() -> None:
     rvc_wav = out_dir / f"{args.variant}_hmk_v3_raw.wav"
     mastered_wav = out_dir / f"{args.variant}_hmk_v3_master.wav"
 
-    # 1) Google Gemini TTS (Iapetus)
-    synthesize_gemini_tts(args.text, raw_pcm, api_key=api_key, voice_name=LOCKED_VOICE_NAME)
+    # 1) Google Gemini TTS (Iapetus) + exact Style Prompt
+    synthesize_gemini_tts(
+        args.text,
+        raw_pcm,
+        api_key=api_key,
+        voice_name=LOCKED_VOICE_NAME,
+        style_prompt=args.style_prompt,
+    )
 
     # 2) Anti-noise pre-filter before RVC
     run(
@@ -372,12 +453,19 @@ def main() -> None:
         f0_up_key=args.f0_up_key,
     )
 
-    # 4) Trim silence + gentle slot fit + V3.2 Studio Mic mastering
-    trim_and_master(rvc_wav, mastered_wav)
+    # 4) Trim silence + fit smoothly into 0..17.8s + V3.2 Studio Mic mastering
+    trim_and_master(rvc_wav, mastered_wav, max_slot_sec=args.max_slot_sec)
 
-    # 5) Optional mux into Act 6 of the 30s MP4
+    # 5) Optional mux with V2 horror-action score + heavy heartbeat SFX (sidechain-ducked)
     if args.video_in and args.video_out:
-        mux_into_act6(Path(args.video_in), mastered_wav, Path(args.video_out), start_ms=args.start_ms)
+        score_path = Path(args.score_wav) if args.score_wav else None
+        mux_into_video(
+            Path(args.video_in),
+            mastered_wav,
+            Path(args.video_out),
+            start_ms=args.start_ms,
+            score_wav=score_path,
+        )
 
 
 if __name__ == "__main__":
