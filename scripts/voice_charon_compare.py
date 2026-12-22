@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Fast A/B comparison voiceover script:
+Fast A/B comparison voiceover script (V2 — Zero End Cutoff + Tight Video/SFX Sync):
   Google Gemini TTS (prebuilt voice: Charon, en-US) + exact Style Prompt
+    -> Gentle lead-only trim (-55dB, preserves quiet whispered final words completely!)
     -> V3.2 Studio Mic Mastering (NO RVC clone, NO Fish Audio)
-    -> Sidechain-ducked mix over V2 30s horror-action score + heavy heartbeat SFX bed
-    -> Mux into 30s MP4 for direct clarity & tone comparison against HMK_v3.
+    -> Smooth sidechain-ducked mix over V2 30s horror-action score + heavy heartbeat SFX bed
+       with explicit 30.0s duration, zero truncation, and gentle tail fade-out.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ V32_MASTER_FILTER = (
     "highpass=f=75,"
     "equalizer=f=180:width_type=o:width=1.2:g=2.5,"
     "equalizer=f=420:width_type=o:width=1.2:g=-1.5,"
-    "equalizer=f=3200:width_type=o:width=1.2:g=2.0,"
+    "equalizer=f=3200:width_type=o:width=1.2:g=2.2,"
     "lowpass=f=14500,"
     "acompressor=threshold=-18dB:ratio=3:attack=8:release=80:makeup=3,"
     "loudnorm=I=-13:TP=-1.2:LRA=9"
@@ -67,7 +68,6 @@ def clean_script_for_tts(text: str) -> str:
 
 
 def extract_pcm_b64(resp: dict) -> str:
-    """Safely locate inlineData audio base64 even if Gemini returns extra text parts."""
     for cand in resp.get("candidates", []):
         for part in cand.get("content", {}).get("parts", []):
             inline = part.get("inlineData") or part.get("inline_data")
@@ -153,8 +153,10 @@ def synthesize_gemini_tts(
     raise RuntimeError(f"Gemini TTS ({voice_name}) failed: {last_err}")
 
 
-def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.8) -> float:
+def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.5) -> float:
     trimmed = mastered_wav.parent / f"{mastered_wav.stem}_trimmed.wav"
+    # CRITICAL FIX: Only trim ultra-quiet LEADING silence (-55dB).
+    # NEVER reverse-trim the tail at -40dB — it cuts off soft whispered final words!
     run(
         [
             "ffmpeg",
@@ -170,12 +172,9 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
             "-i",
             str(raw_pcm),
             "-af",
-            "highpass=f=75,lowpass=f=11000,"
-            "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB,"
-            "areverse,"
-            "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB,"
-            "areverse,"
-            "apad=pad_dur=0.08",
+            "highpass=f=75,lowpass=f=12000,"
+            "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-55dB,"
+            "apad=pad_dur=0.40",
             "-ar",
             "48000",
             "-ac",
@@ -186,10 +185,11 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
     dur = get_audio_duration(trimmed)
     tempo_filter = ""
     if dur > max_slot_sec:
-        ratio = min(1.30, dur / max_slot_sec)
+        ratio = min(1.22, dur / max_slot_sec)
         tempo_filter = f"atempo={ratio:.3f},"
         print(f"Applying gentle atempo={ratio:.3f} to fit {dur:.2f}s into {max_slot_sec:.2f}s slot", flush=True)
 
+    fade_start = max(0.2, min(dur, max_slot_sec) - 0.18)
     run(
         [
             "ffmpeg",
@@ -199,7 +199,7 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
             "-i",
             str(trimmed),
             "-af",
-            f"{tempo_filter}{V32_MASTER_FILTER}",
+            f"{tempo_filter}{V32_MASTER_FILTER},afade=t=in:st=0:d=0.03,afade=t=out:st={fade_start:.2f}:d=0.16",
             "-ar",
             "48000",
             "-ac",
@@ -216,10 +216,15 @@ def mux_into_video(
     video_in: Path,
     voice_wav: Path,
     video_out: Path,
-    start_ms: int = 0,
+    start_ms: int = 250,
     score_wav: Path | None = None,
 ) -> None:
     if score_wav and score_wav.exists():
+        # Smooth, cinematic sync:
+        # - Voice enters gently at 250ms right after the first heartbeat pulse.
+        # - Sidechain gently dips the score/SFX under speech so every word is crystal-clear
+        #   while the heartbeat and 12.50s shockwave drop still punch through between phrases.
+        # - Full 30.0s timeline with clean fade-out at 29.1s -> 30.0s (zero cutoff!).
         run(
             [
                 "ffmpeg",
@@ -233,11 +238,12 @@ def mux_into_video(
                 "-i",
                 str(score_wav),
                 "-filter_complex",
-                f"[1:a]adelay={start_ms}|{start_ms},apad=whole_dur=30[v_raw];"
+                f"[1:a]adelay={start_ms}|{start_ms},apad=whole_dur=30.0,atrim=0:30.0,asetpts=PTS-STARTPTS[v_raw];"
                 f"[v_raw]asplit=2[v_sc][v_mix];"
-                f"[2:a]volume=0.82[s_raw];"
-                f"[s_raw][v_sc]sidechaincompress=threshold=0.05:ratio=4:attack=15:release=220[s_duck];"
-                f"[s_duck][v_mix]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]",
+                f"[2:a]apad=whole_dur=30.0,atrim=0:30.0,asetpts=PTS-STARTPTS,volume=0.80[s_raw];"
+                f"[s_raw][v_sc]sidechaincompress=threshold=0.04:ratio=3:attack=25:release=320[s_duck];"
+                f"[s_duck][v_mix]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0,"
+                f"afade=t=out:st=29.15:d=0.85,alimiter=limit=0.95[aout]",
                 "-map",
                 "0:v:0",
                 "-map",
@@ -251,7 +257,7 @@ def mux_into_video(
                 "-ar",
                 "48000",
                 "-t",
-                "30",
+                "30.0",
                 "-movflags",
                 "+faststart",
                 str(video_out),
@@ -269,7 +275,8 @@ def mux_into_video(
                 "-i",
                 str(voice_wav),
                 "-filter_complex",
-                f"[1:a]adelay={start_ms}|{start_ms},apad=whole_dur=30[aout]",
+                f"[1:a]adelay={start_ms}|{start_ms},apad=whole_dur=30.0,atrim=0:30.0,"
+                f"afade=t=out:st=29.15:d=0.85[aout]",
                 "-map",
                 "0:v:0",
                 "-map",
@@ -283,7 +290,7 @@ def mux_into_video(
                 "-ar",
                 "48000",
                 "-t",
-                "30",
+                "30.0",
                 "-movflags",
                 "+faststart",
                 str(video_out),
@@ -302,8 +309,8 @@ def main() -> None:
     parser.add_argument("--score-wav", help="Optional 30s horror-action score + heavy heartbeat SFX WAV")
     parser.add_argument("--video-in", help="Optional silent 30s MP4")
     parser.add_argument("--video-out", help="Optional output MP4")
-    parser.add_argument("--start-ms", type=int, default=0)
-    parser.add_argument("--max-slot-sec", type=float, default=17.8)
+    parser.add_argument("--start-ms", type=int, default=250)
+    parser.add_argument("--max-slot-sec", type=float, default=17.5)
     parser.add_argument("--tts-only", action="store_true", help="Only synthesize & master voice WAV (skip mux)")
     parser.add_argument("--mux-only", action="store_true", help="Only mux existing mastered WAV into video")
     args = parser.parse_args()

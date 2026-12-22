@@ -85,12 +85,12 @@ jobs:
           if [ "$VARIANT" = "both" ] || [ "$VARIANT" = "tokenpocket" ]; then
             python3 scripts/voice_charon_compare.py \
               --variant tokenpocket --voice-name Charon --tts-only \
-              --style-prompt "$STYLE_TP" --text "$SCRIPT_TP" --max-slot-sec 17.8
+              --style-prompt "$STYLE_TP" --text "$SCRIPT_TP" --max-slot-sec 17.5
           fi
           if [ "$VARIANT" = "both" ] || [ "$VARIANT" = "transit" ]; then
             python3 scripts/voice_charon_compare.py \
               --variant transit --voice-name Charon --tts-only \
-              --style-prompt "$STYLE_TR" --text "$SCRIPT_TR" --max-slot-sec 17.8
+              --style-prompt "$STYLE_TR" --text "$SCRIPT_TR" --max-slot-sec 17.5
           fi
 
       - name: Generate V2 30s horror-action score & heavy heartbeat SFX bed
@@ -111,7 +111,7 @@ jobs:
           npx remotion render src/index.ts UnifiedFiveActTokenPocket out/tokenpocket_silent.mp4 --muted --concurrency=2 --codec=h264
           python3 scripts/voice_charon_compare.py \
             --variant tokenpocket --voice-name Charon --mux-only \
-            --text "mux" --start-ms 0 \
+            --text "mux" --start-ms 250 \
             --score-wav out/score_sfx_30s.wav \
             --video-in out/tokenpocket_silent.mp4 \
             --video-out out/tokenpocket-charon.mp4
@@ -122,7 +122,7 @@ jobs:
           npx remotion render src/index.ts UnifiedFiveActTransit out/transit_silent.mp4 --muted --concurrency=2 --codec=h264
           python3 scripts/voice_charon_compare.py \
             --variant transit --voice-name Charon --mux-only \
-            --text "mux" --start-ms 0 \
+            --text "mux" --start-ms 250 \
             --score-wav out/score_sfx_30s.wav \
             --video-in out/transit_silent.mp4 \
             --video-out out/transit-charon.mp4

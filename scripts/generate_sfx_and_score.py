@@ -283,12 +283,12 @@ def build_score_and_sfx(out_wav: Path, seed: int = 2027) -> None:
     pad_env[t >= 18.0] = 0.11
     if np.any(m6_trans):
         pad_env[m6_trans] = np.linspace(0.36, 0.11, int(np.sum(m6_trans)))
-    m_end = t >= 29.1
-    pad_env[m_end] *= np.linspace(1.0, 0.0, int(np.sum(m_end)))
+    m_end = t >= 28.4
+    pad_env[m_end] *= 0.5 * (1.0 + np.cos(np.pi * np.clip((t[m_end] - 28.4) / 1.55, 0.0, 1.0)))
     mix_l += pad_l * pad_env
     mix_r += pad_r * pad_env
 
-    for fr, freq in [(540, 293.66), (650, 329.63), (760, 369.99), (865, 440.0)]:
+    for fr, freq in [(540, 293.66), (650, 329.63), (760, 369.99), (860, 440.0)]:
         wl, wr = synth_slide_whoosh_chime(rng, freq=freq)
         add_stereo(mix_l, mix_r, fr / FPS, wl, wr)
 
