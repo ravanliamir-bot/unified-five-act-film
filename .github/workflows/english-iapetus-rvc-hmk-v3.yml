@@ -112,7 +112,7 @@ jobs:
           SCRIPT_TP: ${{ inputs.tokenpocket_script }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts UnifiedFiveActTokenPocket out/tokenpocket_silent.mp4 --muted --concurrency=4 --codec=h264
+          npx remotion render src/index.ts UnifiedFiveActTokenPocket out/tokenpocket_silent.mp4 --muted --concurrency=2 --codec=h264
           python3 scripts/voice_pipeline_en.py \
             --variant tokenpocket \
             --style-prompt "$STYLE_TP" \
@@ -131,7 +131,7 @@ jobs:
           SCRIPT_TR: ${{ inputs.transit_script }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts UnifiedFiveActTransit out/transit_silent.mp4 --muted --concurrency=4 --codec=h264
+          npx remotion render src/index.ts UnifiedFiveActTransit out/transit_silent.mp4 --muted --concurrency=2 --codec=h264
           python3 scripts/voice_pipeline_en.py \
             --variant transit \
             --style-prompt "$STYLE_TR" \
