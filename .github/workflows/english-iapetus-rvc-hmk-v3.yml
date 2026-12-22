@@ -1,0 +1,136 @@
+name: English Voiceover + RVC HMK_v3 + Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Which video variant(s) to render with Iapetus -> RVC HMK_v3"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - tokenpocket
+          - transit
+      tokenpocket_script:
+        description: "English Act 6 narration for TokenPocket (~10-11.5s)"
+        required: false
+        default: "TokenPocket makes stablecoin fees flexible: pay on Solana with supported tokens, cover EVM and TRON gas with USDT, and use zero-gas or daily TRON subsidies. Check live fees in-app."
+        type: string
+      transit_script:
+        description: "English Act 6 narration for Transit (~10-11.5s)"
+        required: false
+        default: "Transit puts 31 blockchains on one screen. Swap, bridge, set limit orders, or trade perps without tab-switching, with a clear 0.3 percent base fee. Verify routes and fees before trading."
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RVC_MODEL_LOCK: HMK_v3
+  TTS_VOICE_LOCK: Iapetus
+  OMP_NUM_THREADS: "2"
+  MKL_NUM_THREADS: "2"
+
+jobs:
+  build_english_hmk_v3:
+    name: "Gemini TTS (Iapetus) -> RVC HMK_v3 -> Render 30s"
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate GEMINI_API_KEY secret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          test -n "$GEMINI_API_KEY" || {
+            echo "::error::Missing GEMINI_API_KEY repository secret. Add it in Settings -> Secrets and variables -> Actions."
+            exit 1
+          }
+          echo "GEMINI_API_KEY present. Locked pipeline: Iapetus -> RVC HMK_v3 (Fish Audio forbidden)."
+
+      - name: Ensure swap & install system deps (ffmpeg, unzip, Chromium libs)
+        run: |
+          (sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile) || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg unzip libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg unzip libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Cache RVC runtime & HMK_v3 weights
+        uses: actions/cache@v4
+        with:
+          path: |
+            rvc_repo
+            rvc_infer_env
+            downloads/rvc_model_v3
+          key: en-rvc-v3-${{ runner.os }}-${{ hashFiles('scripts/bootstrap_rvc.sh') }}
+
+      - name: Bootstrap RVC HMK_v3
+        run: bash scripts/bootstrap_rvc.sh
+
+      - name: Install npm dependencies & type-check
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npx tsc --noEmit
+
+      - name: Render TokenPocket (Iapetus -> RVC HMK_v3)
+        if: ${{ inputs.variant == 'both' || inputs.variant == 'tokenpocket' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SCRIPT_TP: ${{ inputs.tokenpocket_script }}
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts UnifiedFiveActTokenPocket out/tokenpocket_silent.mp4 --muted --concurrency=4 --codec=h264
+          python3 scripts/voice_pipeline_en.py \
+            --variant tokenpocket \
+            --text "$SCRIPT_TP" \
+            --video-in out/tokenpocket_silent.mp4 \
+            --video-out out/tokenpocket-hmk-v3.mp4
+
+      - name: Render Transit (Iapetus -> RVC HMK_v3)
+        if: ${{ inputs.variant == 'both' || inputs.variant == 'transit' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SCRIPT_TR: ${{ inputs.transit_script }}
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts UnifiedFiveActTransit out/transit_silent.mp4 --muted --concurrency=4 --codec=h264
+          python3 scripts/voice_pipeline_en.py \
+            --variant transit \
+            --text "$SCRIPT_TR" \
+            --video-in out/transit_silent.mp4 \
+            --video-out out/transit-hmk-v3.mp4
+
+      - name: Verify outputs with ffprobe & loudness check
+        run: |
+          set -euo pipefail
+          : > out/qa_report.txt
+          for f in out/tokenpocket-hmk-v3.mp4 out/transit-hmk-v3.mp4; do
+            if [ -f "$f" ]; then
+              echo "=== $f ===" | tee -a out/qa_report.txt
+              ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$f" | tee -a out/qa_report.txt
+              ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | tail -n 12 | tee -a out/qa_report.txt
+            fi
+          done
+
+      - name: Upload voiced MP4s, audio masters & QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-five-act-en-hmk-v3-${{ inputs.variant }}
+          path: |
+            out/*-hmk-v3.mp4
+            out/voice_en/*/*_master.wav
+            out/qa_report.txt
+          retention-days: 14
