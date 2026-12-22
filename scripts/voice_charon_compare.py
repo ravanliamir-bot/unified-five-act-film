@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
-Fast A/B comparison voiceover script (V3 — Exact <=17.5s Slot Lock + Zero Act 6 Bleed):
-  Google Gemini TTS (prebuilt voice: Charon, en-US) + exact Style Prompt
-    -> Collapse excessive internal dead silences (>0.45s -> 0.35s) while keeping dramatic beats
-    -> Gentle lead-only trim (-55dB, preserves quiet whispered final words completely!)
-    -> Exact chained atempo fit so FULL voiceover finishes cleanly by 17.2s-17.5s
-       (frames 540-900 / 18-30s are 100% narration-free!)
+Fast A/B comparison voiceover script (V4 — Two-Voice Contrast + Preserved 0.7s Dead Silence + <=17.2s Lock):
+  Google Gemini TTS (prebuilt voice: Charon, en-US) + Two-Voice Style Prompt
+    -> Preserves intentional 0.7s dead silence before Part 2 while collapsing accidental >0.8s dead air
+    -> Gentle lead-only trim (-55dB, preserves quiet endings completely!)
+    -> Exact chained atempo fit so FULL voiceover finishes cleanly by 17.2s (frames 540-900 / 18-30s 100% free)
     -> V3.2 Studio Mic Mastering + post-tempo tail fade (NEVER cuts mid-word!)
     -> Sidechain-ducked mix over V2 30s horror-action score + heavy heartbeat SFX bed.
 """
@@ -60,15 +59,9 @@ def get_audio_duration(path: Path) -> float:
 
 
 def clean_script_for_tts(text: str) -> str:
-    # Keep natural brief pauses without triggering multi-second dead air in Gemini TTS.
-    cleaned = re.sub(
-        r"\[[^\]]*?(?:pause|dead\s*silence)[^\]]*?\]",
-        " — ",
-        text,
-        flags=re.IGNORECASE,
-    )
-    cleaned = cleaned.replace("...", ",")
-    return re.sub(r"\s+", " ", cleaned).strip()
+    # Keep [acting/pause cues] so Gemini TTS performs the two-voice contrast,
+    # just normalize extra whitespace.
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def build_atempo_chain(ratio: float) -> str:
@@ -102,9 +95,11 @@ def synthesize_gemini_tts(
     script_clean = clean_script_for_tts(text)
     if style_prompt.strip():
         prompt_text = (
-            f"Read the following script verbatim using this delivery style "
-            f"(do NOT read the style instructions aloud, and finish the entire script in 15 to 17 seconds total):\n\n"
-            f"Style: {style_prompt.strip()}\n\n"
+            f"Read ONLY the spoken words of the script below using this exact two-voice delivery style. "
+            f"NEVER read the Style instructions or ANY text inside [square brackets] aloud — "
+            f"treat bracketed tags strictly as silent acting/pause directions. "
+            f"Total audio duration MUST be 16 to 17 seconds max.\n\n"
+            f"Style:\n{style_prompt.strip()}\n\n"
             f"Script:\n{script_clean}"
         )
     else:
@@ -174,8 +169,8 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
     tight_wav = mastered_wav.parent / f"{mastered_wav.stem}_tight.wav"
     tempo_wav = mastered_wav.parent / f"{mastered_wav.stem}_tempo.wav"
 
-    # Step 1: Trim leading silence (-55dB) and compress excessive internal dead air (>0.45s -> 0.35s)
-    # without touching the quiet whispered final word.
+    # Step 1: Trim leading silence (-55dB) and collapse accidental dead air (>0.80s -> 0.68s)
+    # so the intentional 0.7s dead silence before Part 2 stays completely intact!
     run(
         [
             "ffmpeg",
@@ -193,7 +188,7 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
             "-af",
             "highpass=f=75,lowpass=f=12000,"
             "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-55dB:"
-            "stop_periods=-1:stop_duration=0.45:stop_threshold=-42dB:stop_silence=0.35,"
+            "stop_periods=-1:stop_duration=0.80:stop_threshold=-42dB:stop_silence=0.68,"
             "apad=pad_dur=0.25",
             "-ar",
             "48000",
@@ -341,7 +336,7 @@ def mux_into_video(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Gemini TTS Charon (no RVC clone) strict <=17.5s slot")
+    parser = argparse.ArgumentParser(description="Gemini TTS Charon V4 two-voice contrast (<=17.2s strict)")
     parser.add_argument("--variant", required=True, choices=["tokenpocket", "transit"])
     parser.add_argument("--voice-name", default="Charon")
     parser.add_argument("--style-prompt", default="")

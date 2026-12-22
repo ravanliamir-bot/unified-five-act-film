@@ -4,33 +4,33 @@ on:
   workflow_dispatch:
     inputs:
       variant:
-        description: "Which video variant(s) to render with Gemini TTS Charon (no RVC clone)"
+        description: "Which video variant(s) to render with Gemini TTS Charon (two-voice contrast, no RVC)"
         required: true
-        default: "tokenpocket"
+        default: "both"
         type: choice
         options:
+          - both
           - tokenpocket
           - transit
-          - both
       tokenpocket_style:
-        description: "Style prompt for TokenPocket (strictly 15-17s opening)"
+        description: "Two-voice Style Prompt for TokenPocket (Target: 16-17s)"
         required: false
-        default: "Speak in a low, intimate, crisp baritone like a calm narrator revealing an uncomfortable truth. Zero hype, zero shouting. Keep the rhythm tight and deliberate (around 150 WPM) so the ENTIRE script finishes in 15 to 17 seconds total — do NOT drag out words or take long silences. Emphasize \"mock you,\" \"museum piece,\" and \"permission to breathe\" with subtle edge. Take one brief 0.4-second pause before \"The joke?\" and a brief 0.4-second pause before the final line. Deliver \"TokenPocket kills the toll.\" with warm, grounded, steady certainty."
+        default: "Deliver in TWO completely different voices back-to-back. PART 1 (cold dread & quiet contempt, crisp steady pace ~145 WPM, NO dragging): intimate, eerie, suffocating low baritone—slightly sinister, quietly humiliating, like mocking someone locked out of their own money. Hit \"mock you,\" \"museum piece,\" and \"permission to breathe\" sharply. Keep pauses SHORT so Part 1 finishes by 13.5 seconds. PAUSE: 0.7 seconds of total dead silence. PART 2 (complete shift): drop the creepy whisper completely. Speak in a normal, clear, warm, everyday reassuring human voice—relaxed chest tone, zero drama, pure relief and safety. Total audio MUST be 16–17 seconds max."
         type: string
       tokenpocket_script:
-        description: "English 15-17s opening script for TokenPocket"
+        description: "English two-voice script for TokenPocket"
         required: false
-        default: "Your money is right there, close enough to mock you, far enough to prove you don't run your own life. [pause] One missing penny of gas, and your whole effort turns into a museum piece you can only stare at. [pause] The joke? The system sold you \"ownership,\" then charged you permission to breathe. [pause] TokenPocket kills the toll."
+        default: "[Eerie, cold, mocking—tight pace] Your money is right there—close enough to mock you, far enough to prove you don't run your own life. One missing penny of gas, and your whole effort turns into a museum piece you can only stare at. [0.4s pause] The joke? The system sold you \"ownership,\" then charged you permission to breathe. [0.7s dead silence] [Switch to normal, warm, calm everyday voice] TokenPocket kills the toll."
         type: string
       transit_style:
-        description: "Style prompt for Transit (16-18s opening)"
+        description: "Two-voice Style Prompt for Transit (Target: 16-17s)"
         required: false
-        default: "Speak in a low, sharp, unflinching voice—calm psychological pressure, like an honest inner monologue after a painful mistake. Zero salesman energy, zero hype. Keep the rhythm tight and deliberate (around 130 WPM), subtly accelerating tension through \"five tabs, thirty-one chains, and a clock that hates hesitation.\" Slow down coldly on \"quiet self-sabotage.\" Take a full 0.8-second dead-still pause after \"bleeding attention.\" Then exhale slightly and deliver \"Transit cuts you down to one move.\" with calm, grounding relief and absolute certainty. Total duration: 16 to 18 seconds."
+        default: "Deliver in TWO completely different voices back-to-back. PART 1 (cold psychological pressure & contempt, brisk tense pace ~150 WPM): uneasy, sharp, slightly menacing close-mic tone—like exposing someone's humiliating self-sabotage. Bite down on \"shaking hand,\" \"quiet self-sabotage,\" and \"bleeding attention.\" Do NOT sound like a smooth commercial narrator. Keep Part 1 finished by 13.5 seconds. PAUSE: 0.7 seconds of total dead silence. PART 2 (complete shift): drop ALL tension and edge. Speak the final line in a completely normal, calm, warm, grounded human voice—like taking a deep breath in a quiet safe room. Total audio MUST be 16–17 seconds max."
         type: string
       transit_script:
-        description: "English 16-18s opening script for Transit"
+        description: "English two-voice script for Transit"
         required: false
-        default: "You tell yourself you're just comparing routes... five tabs, thirty-one chains, and a clock that hates hesitation. [0.4s pause] That isn't strategy. It's quiet self-sabotage—you're bleeding attention. [0.8s pause] Transit cuts you down to one move."
+        default: "[Eerie, tense, biting—brisk pace] You didn't lose that trade to a smarter whale—you lost it to your own shaking hand across five tabs, thirty-one chains, and a clock that hates hesitation. Every extra click is quiet self-sabotage dressed up as \"checking the route.\" [0.4s pause] The paradox? The market isn't waiting for you to be braver. It's waiting for you to stop bleeding attention. [0.7s dead silence] [Switch to normal, warm, calm everyday voice] Transit cuts you down to one move."
         type: string
 
 permissions:
@@ -38,7 +38,7 @@ permissions:
 
 jobs:
   compare_charon_no_rvc:
-    name: "V2 Score/Heartbeat + Gemini TTS (Charon, No RVC) -> Render 30s"
+    name: "V2 Score/Heartbeat + Gemini TTS (Charon, Two-Voice, No RVC) -> Render 30s"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -63,7 +63,7 @@ jobs:
             echo "::error::Missing GEMINI_API_KEY repository secret."
             exit 1
           }
-          echo "GEMINI_API_KEY present. Running Charon direct TTS comparison (NO RVC clone, NO Fish Audio)."
+          echo "GEMINI_API_KEY present. Running Charon two-voice contrast (NO RVC clone, NO Fish Audio)."
 
       - name: Ensure swap & install system deps (ffmpeg, Chromium libs)
         run: |
@@ -90,7 +90,7 @@ jobs:
           if [ "$VARIANT" = "both" ] || [ "$VARIANT" = "transit" ]; then
             python3 scripts/voice_charon_compare.py \
               --variant transit --voice-name Charon --tts-only \
-              --style-prompt "$STYLE_TR" --text "$SCRIPT_TR" --max-slot-sec 17.5
+              --style-prompt "$STYLE_TR" --text "$SCRIPT_TR" --max-slot-sec 17.2
           fi
 
       - name: Generate V2 30s horror-action score & heavy heartbeat SFX bed
@@ -105,7 +105,7 @@ jobs:
       - name: Install npm dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
 
-      - name: Render & mux TokenPocket (Charon, No RVC)
+      - name: Render & mux TokenPocket (Charon, Two-Voice, No RVC)
         if: ${{ inputs.variant == 'both' || inputs.variant == 'tokenpocket' }}
         run: |
           npx remotion render src/index.ts UnifiedFiveActTokenPocket out/tokenpocket_silent.mp4 --muted --concurrency=2 --codec=h264
@@ -116,7 +116,7 @@ jobs:
             --video-in out/tokenpocket_silent.mp4 \
             --video-out out/tokenpocket-charon.mp4
 
-      - name: Render & mux Transit (Charon, No RVC)
+      - name: Render & mux Transit (Charon, Two-Voice, No RVC)
         if: ${{ inputs.variant == 'both' || inputs.variant == 'transit' }}
         run: |
           npx remotion render src/index.ts UnifiedFiveActTransit out/transit_silent.mp4 --muted --concurrency=2 --codec=h264
