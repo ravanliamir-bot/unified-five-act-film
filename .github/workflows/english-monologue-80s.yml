@@ -1,0 +1,65 @@
+name: English 80s Monologue (4 Vocal States + 0dB Silence)
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "Gemini TTS voice (Charon or Fenrir, NO RVC)"
+        required: false
+        default: "Charon"
+        type: choice
+        options:
+          - Charon
+          - Fenrir
+
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Verify GEMINI_API_KEY secret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY secret is not configured."
+            exit 1
+          fi
+          echo "GEMINI_API_KEY is present (length=${#GEMINI_API_KEY})."
+
+      - name: Generate 80s monologue (segmented 4 vocal states + 0 dB silence)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VOICE_NAME: ${{ inputs.voice || 'Charon' }}
+        run: |
+          python3 scripts/generate_monologue_80s.py --voice "$VOICE_NAME" --out-dir out
+
+      - name: Verify output files
+        run: |
+          ls -lh out/monologue_80s.wav out/monologue_80s.mp3 out/qa_monologue_80s.txt
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/monologue_80s.wav
+          cat out/qa_monologue_80s.txt
+
+      - name: Upload monologue artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-monologue-80s-${{ inputs.voice || 'Charon' }}
+          path: |
+            out/monologue_80s.wav
+            out/monologue_80s.mp3
+            out/qa_monologue_80s.txt
+          retention-days: 14
