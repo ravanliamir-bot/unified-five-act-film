@@ -1,0 +1,24 @@
+{
+  "name": "unified-five-act-film",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified 5-in-1 silent psychological film (1080x1920, 30fps, 540 frames) built with Remotion.",
+  "scripts": {
+    "start": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "render:tokenpocket": "remotion render UnifiedFiveActTokenPocket out/tokenpocket.mp4",
+    "render:transit": "remotion render UnifiedFiveActTransit out/transit.mp4",
+    "render:all": "npm run render:tokenpocket && npm run render:transit"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0",
+    "@remotion/cli": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3"
+  }
+}
