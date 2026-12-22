@@ -1,0 +1,144 @@
+name: English Charon (No RVC Clone) A/B Comparison
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Which video variant(s) to render with Gemini TTS Charon (no RVC clone)"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - tokenpocket
+          - transit
+      tokenpocket_style:
+        description: "Style prompt for TokenPocket (16-18s opening)"
+        required: false
+        default: "Speak in a low, intimate, ice-cold whisper-baritone, like a calm narrator revealing an uncomfortable truth right in the listener's ear. No movie-trailer hype, no shouting, no rush. Start flat and uncomfortably close—quiet controlled tension, steady slow pace (about 125 WPM). Emphasize \"mock you,\" \"museum piece,\" and \"permission to breathe\" with subtle disdain. Pause heavily for 0.8 seconds before \"The joke?\" and drop even quieter. On the final line (\"TokenPocket kills the toll.\"), release all tension completely: warm, grounded, steady, safe, and final. Total duration: 16 to 18 seconds."
+        type: string
+      tokenpocket_script:
+        description: "English 16-18s opening script for TokenPocket"
+        required: false
+        default: "Your money is right there... close enough to mock you, far enough to prove you don't run your own life. [0.4s pause] One missing penny of gas, and your whole effort turns into a museum piece you can only stare at. [0.8s pause] The joke? The system sold you \"ownership\"... then charged you permission to breathe. [0.7s dead silence] TokenPocket kills the toll."
+        type: string
+      transit_style:
+        description: "Style prompt for Transit (16-18s opening)"
+        required: false
+        default: "Speak in a low, sharp, unflinching voice—calm psychological pressure, like an honest inner monologue after a painful mistake. Zero salesman energy, zero hype. Keep the rhythm tight and deliberate (around 130 WPM), subtly accelerating tension through \"five tabs, thirty-one chains, and a clock that hates hesitation.\" Slow down coldly on \"quiet self-sabotage.\" Take a full 0.8-second dead-still pause after \"bleeding attention.\" Then exhale slightly and deliver \"Transit cuts you down to one move.\" with calm, grounding relief and absolute certainty. Total duration: 16 to 18 seconds."
+        type: string
+      transit_script:
+        description: "English 16-18s opening script for Transit"
+        required: false
+        default: "You tell yourself you're just comparing routes... five tabs, thirty-one chains, and a clock that hates hesitation. [0.4s pause] That isn't strategy. It's quiet self-sabotage—you're bleeding attention. [0.8s pause] Transit cuts you down to one move."
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare_charon_no_rvc:
+    name: "V2 Score/Heartbeat + Gemini TTS (Charon, No RVC) -> Render 30s"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate GEMINI_API_KEY secret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          test -n "$GEMINI_API_KEY" || {
+            echo "::error::Missing GEMINI_API_KEY repository secret."
+            exit 1
+          }
+          echo "GEMINI_API_KEY present. Running Charon direct TTS comparison (NO RVC clone, NO Fish Audio)."
+
+      - name: Install system deps (ffmpeg, Chromium libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Generate V2 30s horror-action score & heavy heartbeat SFX bed
+        run: |
+          pip install --quiet --no-cache-dir numpy scipy
+          mkdir -p out
+          python3 scripts/generate_sfx_and_score.py --out out/score_sfx_raw.wav
+          ffmpeg -y -v error -i out/score_sfx_raw.wav \
+            -af "highpass=f=28,loudnorm=I=-14:TP=-1.0:LRA=11" \
+            -ar 48000 -ac 2 out/score_sfx_30s.wav
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Render TokenPocket (Charon, No RVC)
+        if: ${{ inputs.variant == 'both' || inputs.variant == 'tokenpocket' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STYLE_TP: ${{ inputs.tokenpocket_style }}
+          SCRIPT_TP: ${{ inputs.tokenpocket_script }}
+        run: |
+          npx remotion render src/index.ts UnifiedFiveActTokenPocket out/tokenpocket_silent.mp4 --muted --concurrency=2 --codec=h264
+          python3 scripts/voice_charon_compare.py \
+            --variant tokenpocket \
+            --voice-name Charon \
+            --style-prompt "$STYLE_TP" \
+            --text "$SCRIPT_TP" \
+            --start-ms 0 \
+            --max-slot-sec 17.8 \
+            --score-wav out/score_sfx_30s.wav \
+            --video-in out/tokenpocket_silent.mp4 \
+            --video-out out/tokenpocket-charon.mp4
+
+      - name: Render Transit (Charon, No RVC)
+        if: ${{ inputs.variant == 'both' || inputs.variant == 'transit' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STYLE_TR: ${{ inputs.transit_style }}
+          SCRIPT_TR: ${{ inputs.transit_script }}
+        run: |
+          npx remotion render src/index.ts UnifiedFiveActTransit out/transit_silent.mp4 --muted --concurrency=2 --codec=h264
+          python3 scripts/voice_charon_compare.py \
+            --variant transit \
+            --voice-name Charon \
+            --style-prompt "$STYLE_TR" \
+            --text "$SCRIPT_TR" \
+            --start-ms 0 \
+            --max-slot-sec 17.8 \
+            --score-wav out/score_sfx_30s.wav \
+            --video-in out/transit_silent.mp4 \
+            --video-out out/transit-charon.mp4
+
+      - name: Verify Charon outputs with ffprobe & loudness check
+        run: |
+          set -euo pipefail
+          : > out/qa_charon.txt
+          for f in out/tokenpocket-charon.mp4 out/transit-charon.mp4; do
+            if [ -f "$f" ]; then
+              echo "=== $f ===" | tee -a out/qa_charon.txt
+              ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$f" | tee -a out/qa_charon.txt
+              ffmpeg -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | tail -n 12 | tee -a out/qa_charon.txt
+            fi
+          done
+
+      - name: Upload Charon comparison MP4s & audio masters
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-five-act-en-charon-compare-${{ inputs.variant }}
+          path: |
+            out/*-charon.mp4
+            out/voice_charon_compare/*/*_master.wav
+            out/qa_charon.txt
+          retention-days: 14
