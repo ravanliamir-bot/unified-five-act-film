@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Fast A/B comparison voiceover script (V2 — Zero End Cutoff + Tight Video/SFX Sync):
+Fast A/B comparison voiceover script (V3 — Exact <=17.5s Slot Lock + Zero Act 6 Bleed):
   Google Gemini TTS (prebuilt voice: Charon, en-US) + exact Style Prompt
+    -> Collapse excessive internal dead silences (>0.45s -> 0.35s) while keeping dramatic beats
     -> Gentle lead-only trim (-55dB, preserves quiet whispered final words completely!)
-    -> V3.2 Studio Mic Mastering (NO RVC clone, NO Fish Audio)
-    -> Smooth sidechain-ducked mix over V2 30s horror-action score + heavy heartbeat SFX bed
-       with explicit 30.0s duration, zero truncation, and gentle tail fade-out.
+    -> Exact chained atempo fit so FULL voiceover finishes cleanly by 17.2s-17.5s
+       (frames 540-900 / 18-30s are 100% narration-free!)
+    -> V3.2 Studio Mic Mastering + post-tempo tail fade (NEVER cuts mid-word!)
+    -> Sidechain-ducked mix over V2 30s horror-action score + heavy heartbeat SFX bed.
 """
 
 from __future__ import annotations
@@ -58,13 +60,27 @@ def get_audio_duration(path: Path) -> float:
 
 
 def clean_script_for_tts(text: str) -> str:
+    # Keep natural brief pauses without triggering multi-second dead air in Gemini TTS.
     cleaned = re.sub(
-        r"\[[^\]]*?(?:0\.[4-9]|1\.\d|dead\s*silence)[^\]]*?\]",
-        " ... ... ",
+        r"\[[^\]]*?(?:pause|dead\s*silence)[^\]]*?\]",
+        " — ",
         text,
         flags=re.IGNORECASE,
     )
+    cleaned = cleaned.replace("...", ",")
     return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def build_atempo_chain(ratio: float) -> str:
+    """Build valid FFmpeg atempo chain for any speedup ratio > 1.0."""
+    factors: list[float] = []
+    remaining = ratio
+    while remaining > 2.0:
+        factors.append(2.0)
+        remaining /= 2.0
+    if remaining > 1.005:
+        factors.append(remaining)
+    return ",".join(f"atempo={f:.4f}" for f in factors)
 
 
 def extract_pcm_b64(resp: dict) -> str:
@@ -86,8 +102,8 @@ def synthesize_gemini_tts(
     script_clean = clean_script_for_tts(text)
     if style_prompt.strip():
         prompt_text = (
-            f"Read the following script verbatim using this exact delivery style "
-            f"(do NOT read the style instructions aloud):\n\n"
+            f"Read the following script verbatim using this delivery style "
+            f"(do NOT read the style instructions aloud, and finish the entire script in 15 to 17 seconds total):\n\n"
             f"Style: {style_prompt.strip()}\n\n"
             f"Script:\n{script_clean}"
         )
@@ -153,10 +169,13 @@ def synthesize_gemini_tts(
     raise RuntimeError(f"Gemini TTS ({voice_name}) failed: {last_err}")
 
 
-def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.5) -> float:
-    trimmed = mastered_wav.parent / f"{mastered_wav.stem}_trimmed.wav"
-    # CRITICAL FIX: Only trim ultra-quiet LEADING silence (-55dB).
-    # NEVER reverse-trim the tail at -40dB — it cuts off soft whispered final words!
+def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.2) -> float:
+    raw_dur = raw_pcm.stat().st_size / (24000 * 2)
+    tight_wav = mastered_wav.parent / f"{mastered_wav.stem}_tight.wav"
+    tempo_wav = mastered_wav.parent / f"{mastered_wav.stem}_tempo.wav"
+
+    # Step 1: Trim leading silence (-55dB) and compress excessive internal dead air (>0.45s -> 0.35s)
+    # without touching the quiet whispered final word.
     run(
         [
             "ffmpeg",
@@ -173,23 +192,48 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
             str(raw_pcm),
             "-af",
             "highpass=f=75,lowpass=f=12000,"
-            "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-55dB,"
-            "apad=pad_dur=0.40",
+            "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-55dB:"
+            "stop_periods=-1:stop_duration=0.45:stop_threshold=-42dB:stop_silence=0.35,"
+            "apad=pad_dur=0.25",
             "-ar",
             "48000",
             "-ac",
             "2",
-            str(trimmed),
+            str(tight_wav),
         ]
     )
-    dur = get_audio_duration(trimmed)
-    tempo_filter = ""
-    if dur > max_slot_sec:
-        ratio = min(1.22, dur / max_slot_sec)
-        tempo_filter = f"atempo={ratio:.3f},"
-        print(f"Applying gentle atempo={ratio:.3f} to fit {dur:.2f}s into {max_slot_sec:.2f}s slot", flush=True)
+    tight_dur = get_audio_duration(tight_wav)
+    print(f"Duration after silence tightening: raw={raw_dur:.2f}s -> tight={tight_dur:.2f}s (target <= {max_slot_sec:.2f}s)", flush=True)
 
-    fade_start = max(0.2, min(dur, max_slot_sec) - 0.18)
+    # Step 2: Fit strictly into max_slot_sec using exact chained atempo (NO 1.22 cap!)
+    if tight_dur > max_slot_sec:
+        ratio = tight_dur / (max_slot_sec - 0.15)
+        chain = build_atempo_chain(ratio)
+        print(f"Applying atempo chain '{chain}' (ratio={ratio:.3f}) to eliminate Act 6 bleed", flush=True)
+        run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(tight_wav),
+                "-af",
+                chain,
+                "-ar",
+                "48000",
+                "-ac",
+                "2",
+                str(tempo_wav),
+            ]
+        )
+    else:
+        tempo_wav.write_bytes(tight_wav.read_bytes())
+
+    fitted_dur = get_audio_duration(tempo_wav)
+    fade_start = max(0.2, fitted_dur - 0.14)
+
+    # Step 3: V3.2 Studio Mic Mastering + tail fade anchored to ACTUAL fitted_dur
     run(
         [
             "ffmpeg",
@@ -197,9 +241,9 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
             "-v",
             "error",
             "-i",
-            str(trimmed),
+            str(tempo_wav),
             "-af",
-            f"{tempo_filter}{V32_MASTER_FILTER},afade=t=in:st=0:d=0.03,afade=t=out:st={fade_start:.2f}:d=0.16",
+            f"{V32_MASTER_FILTER},afade=t=in:st=0:d=0.03,afade=t=out:st={fade_start:.2f}:d=0.14",
             "-ar",
             "48000",
             "-ac",
@@ -208,7 +252,9 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
         ]
     )
     final_dur = get_audio_duration(mastered_wav)
-    print(f"Mastered Charon voice ready: {mastered_wav} ({final_dur:.2f}s)", flush=True)
+    print(f"Mastered Charon voice ready: {mastered_wav} (final_dur={final_dur:.2f}s, Act 6 starts at 18.00s)", flush=True)
+    if final_dur > 17.75:
+        print(f"::warning::Voice duration {final_dur:.2f}s is very close to Act 6 (18.00s)!", flush=True)
     return final_dur
 
 
@@ -220,11 +266,6 @@ def mux_into_video(
     score_wav: Path | None = None,
 ) -> None:
     if score_wav and score_wav.exists():
-        # Smooth, cinematic sync:
-        # - Voice enters gently at 250ms right after the first heartbeat pulse.
-        # - Sidechain gently dips the score/SFX under speech so every word is crystal-clear
-        #   while the heartbeat and 12.50s shockwave drop still punch through between phrases.
-        # - Full 30.0s timeline with clean fade-out at 29.1s -> 30.0s (zero cutoff!).
         run(
             [
                 "ffmpeg",
@@ -300,7 +341,7 @@ def mux_into_video(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Gemini TTS Charon (no RVC clone) A/B comparison")
+    parser = argparse.ArgumentParser(description="Gemini TTS Charon (no RVC clone) strict <=17.5s slot")
     parser.add_argument("--variant", required=True, choices=["tokenpocket", "transit"])
     parser.add_argument("--voice-name", default="Charon")
     parser.add_argument("--style-prompt", default="")
@@ -310,7 +351,7 @@ def main() -> None:
     parser.add_argument("--video-in", help="Optional silent 30s MP4")
     parser.add_argument("--video-out", help="Optional output MP4")
     parser.add_argument("--start-ms", type=int, default=250)
-    parser.add_argument("--max-slot-sec", type=float, default=17.5)
+    parser.add_argument("--max-slot-sec", type=float, default=17.2)
     parser.add_argument("--tts-only", action="store_true", help="Only synthesize & master voice WAV (skip mux)")
     parser.add_argument("--mux-only", action="store_true", help="Only mux existing mastered WAV into video")
     args = parser.parse_args()

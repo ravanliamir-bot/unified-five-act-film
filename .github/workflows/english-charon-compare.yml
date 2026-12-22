@@ -6,21 +6,21 @@ on:
       variant:
         description: "Which video variant(s) to render with Gemini TTS Charon (no RVC clone)"
         required: true
-        default: "both"
+        default: "tokenpocket"
         type: choice
         options:
-          - both
           - tokenpocket
           - transit
+          - both
       tokenpocket_style:
-        description: "Style prompt for TokenPocket (16-18s opening)"
+        description: "Style prompt for TokenPocket (strictly 15-17s opening)"
         required: false
-        default: "Speak in a low, intimate, ice-cold whisper-baritone, like a calm narrator revealing an uncomfortable truth right in the listener's ear. No movie-trailer hype, no shouting, no rush. Start flat and uncomfortably close—quiet controlled tension, steady slow pace (about 125 WPM). Emphasize \"mock you,\" \"museum piece,\" and \"permission to breathe\" with subtle disdain. Pause heavily for 0.8 seconds before \"The joke?\" and drop even quieter. On the final line (\"TokenPocket kills the toll.\"), release all tension completely: warm, grounded, steady, safe, and final. Total duration: 16 to 18 seconds."
+        default: "Speak in a low, intimate, crisp baritone like a calm narrator revealing an uncomfortable truth. Zero hype, zero shouting. Keep the rhythm tight and deliberate (around 150 WPM) so the ENTIRE script finishes in 15 to 17 seconds total — do NOT drag out words or take long silences. Emphasize \"mock you,\" \"museum piece,\" and \"permission to breathe\" with subtle edge. Take one brief 0.4-second pause before \"The joke?\" and a brief 0.4-second pause before the final line. Deliver \"TokenPocket kills the toll.\" with warm, grounded, steady certainty."
         type: string
       tokenpocket_script:
-        description: "English 16-18s opening script for TokenPocket"
+        description: "English 15-17s opening script for TokenPocket"
         required: false
-        default: "Your money is right there... close enough to mock you, far enough to prove you don't run your own life. [0.4s pause] One missing penny of gas, and your whole effort turns into a museum piece you can only stare at. [0.8s pause] The joke? The system sold you \"ownership\"... then charged you permission to breathe. [0.7s dead silence] TokenPocket kills the toll."
+        default: "Your money is right there, close enough to mock you, far enough to prove you don't run your own life. [pause] One missing penny of gas, and your whole effort turns into a museum piece you can only stare at. [pause] The joke? The system sold you \"ownership,\" then charged you permission to breathe. [pause] TokenPocket kills the toll."
         type: string
       transit_style:
         description: "Style prompt for Transit (16-18s opening)"
@@ -85,7 +85,7 @@ jobs:
           if [ "$VARIANT" = "both" ] || [ "$VARIANT" = "tokenpocket" ]; then
             python3 scripts/voice_charon_compare.py \
               --variant tokenpocket --voice-name Charon --tts-only \
-              --style-prompt "$STYLE_TP" --text "$SCRIPT_TP" --max-slot-sec 17.5
+              --style-prompt "$STYLE_TP" --text "$SCRIPT_TP" --max-slot-sec 17.2
           fi
           if [ "$VARIANT" = "both" ] || [ "$VARIANT" = "transit" ]; then
             python3 scripts/voice_charon_compare.py \
