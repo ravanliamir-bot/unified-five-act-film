@@ -66,6 +66,16 @@ def clean_script_for_tts(text: str) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
+def extract_pcm_b64(resp: dict) -> str:
+    """Safely locate inlineData audio base64 even if Gemini returns extra text parts."""
+    for cand in resp.get("candidates", []):
+        for part in cand.get("content", {}).get("parts", []):
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                return inline["data"]
+    raise KeyError(f"No inline audio data in Gemini TTS response: {json.dumps(resp)[:400]}")
+
+
 def synthesize_gemini_tts(
     text: str,
     out_pcm: Path,
@@ -101,7 +111,7 @@ def synthesize_gemini_tts(
     }
     data_bytes = json.dumps(payload).encode("utf-8")
 
-    resp = None
+    last_err = ""
     for attempt in range(4):
         try:
             req = urllib.request.Request(
@@ -112,35 +122,35 @@ def synthesize_gemini_tts(
             )
             with urllib.request.urlopen(req, timeout=120) as r:
                 resp = json.loads(r.read().decode("utf-8"))
-            break
+            b64 = extract_pcm_b64(resp)
+            pcm_bytes = base64.b64decode(b64)
+            out_pcm.parent.mkdir(parents=True, exist_ok=True)
+            out_pcm.write_bytes(pcm_bytes)
+            dur = len(pcm_bytes) / (24000 * 2)
+            print(f"Gemini TTS ({voice_name}, raw no-RVC) saved: {out_pcm} ({dur:.2f}s)", flush=True)
+            return dur
         except urllib.error.HTTPError as e:
             err_body = ""
             try:
-                err_body = e.read().decode("utf-8", errors="ignore")[:300]
+                err_body = e.read().decode("utf-8", errors="ignore").replace("\n", " ")[:300]
             except Exception:
                 pass
-            print(f"Gemini TTS attempt {attempt + 1} HTTP {e.code}: {err_body}", flush=True)
+            last_err = f"HTTP {e.code}: {err_body}"
+            print(f"Gemini TTS attempt {attempt + 1} failed: {last_err}", flush=True)
             if e.code in (429, 500, 503) and attempt < 3:
+                time.sleep(20 * (attempt + 1))
+            else:
+                break
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+            print(f"Gemini TTS attempt {attempt + 1} failed: {last_err}", flush=True)
+            if attempt < 3:
                 time.sleep(15 * (attempt + 1))
             else:
-                raise
-        except Exception as e:
-            print(f"Gemini TTS attempt {attempt + 1} error: {e}", flush=True)
-            if attempt < 3:
-                time.sleep(10 * (attempt + 1))
-            else:
-                raise
+                break
 
-    if not resp:
-        raise RuntimeError("Empty response from Gemini TTS")
-
-    b64 = resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
-    pcm_bytes = base64.b64decode(b64)
-    out_pcm.parent.mkdir(parents=True, exist_ok=True)
-    out_pcm.write_bytes(pcm_bytes)
-    dur = len(pcm_bytes) / (24000 * 2)
-    print(f"Gemini TTS ({voice_name}, raw no-RVC) saved: {out_pcm} ({dur:.2f}s)", flush=True)
-    return dur
+    print(f"::error::Gemini TTS ({voice_name}) failed after retries: {last_err}", file=sys.stderr, flush=True)
+    raise RuntimeError(f"Gemini TTS ({voice_name}) failed: {last_err}")
 
 
 def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.8) -> float:
@@ -160,6 +170,7 @@ def trim_and_master(raw_pcm: Path, mastered_wav: Path, max_slot_sec: float = 17.
             "-i",
             str(raw_pcm),
             "-af",
+            "highpass=f=75,lowpass=f=11000,"
             "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB,"
             "areverse,"
             "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB,"
@@ -293,28 +304,30 @@ def main() -> None:
     parser.add_argument("--video-out", help="Optional output MP4")
     parser.add_argument("--start-ms", type=int, default=0)
     parser.add_argument("--max-slot-sec", type=float, default=17.8)
+    parser.add_argument("--tts-only", action="store_true", help="Only synthesize & master voice WAV (skip mux)")
+    parser.add_argument("--mux-only", action="store_true", help="Only mux existing mastered WAV into video")
     args = parser.parse_args()
-
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        print("::error::Missing GEMINI_API_KEY secret", file=sys.stderr)
-        sys.exit(1)
 
     out_dir = Path(args.out_dir) / args.variant
     out_dir.mkdir(parents=True, exist_ok=True)
     raw_pcm = out_dir / f"{args.variant}_{args.voice_name.lower()}_raw.pcm"
     mastered_wav = out_dir / f"{args.variant}_{args.voice_name.lower()}_master.wav"
 
-    synthesize_gemini_tts(
-        args.text,
-        raw_pcm,
-        api_key=api_key,
-        voice_name=args.voice_name,
-        style_prompt=args.style_prompt,
-    )
-    trim_and_master(raw_pcm, mastered_wav, max_slot_sec=args.max_slot_sec)
+    if not args.mux_only:
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            print("::error::Missing GEMINI_API_KEY secret", file=sys.stderr, flush=True)
+            sys.exit(1)
+        synthesize_gemini_tts(
+            args.text,
+            raw_pcm,
+            api_key=api_key,
+            voice_name=args.voice_name,
+            style_prompt=args.style_prompt,
+        )
+        trim_and_master(raw_pcm, mastered_wav, max_slot_sec=args.max_slot_sec)
 
-    if args.video_in and args.video_out:
+    if not args.tts_only and args.video_in and args.video_out:
         score_path = Path(args.score_wav) if args.score_wav else None
         mux_into_video(
             Path(args.video_in),

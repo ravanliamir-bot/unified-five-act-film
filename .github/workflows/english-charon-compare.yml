@@ -65,11 +65,33 @@ jobs:
           }
           echo "GEMINI_API_KEY present. Running Charon direct TTS comparison (NO RVC clone, NO Fish Audio)."
 
-      - name: Install system deps (ffmpeg, Chromium libs)
+      - name: Ensure swap & install system deps (ffmpeg, Chromium libs)
         run: |
+          (sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile) || true
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
           sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Generate Charon TTS audio first (fast fail before video render)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STYLE_TP: ${{ inputs.tokenpocket_style }}
+          SCRIPT_TP: ${{ inputs.tokenpocket_script }}
+          STYLE_TR: ${{ inputs.transit_style }}
+          SCRIPT_TR: ${{ inputs.transit_script }}
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          mkdir -p out
+          if [ "$VARIANT" = "both" ] || [ "$VARIANT" = "tokenpocket" ]; then
+            python3 scripts/voice_charon_compare.py \
+              --variant tokenpocket --voice-name Charon --tts-only \
+              --style-prompt "$STYLE_TP" --text "$SCRIPT_TP" --max-slot-sec 17.8
+          fi
+          if [ "$VARIANT" = "both" ] || [ "$VARIANT" = "transit" ]; then
+            python3 scripts/voice_charon_compare.py \
+              --variant transit --voice-name Charon --tts-only \
+              --style-prompt "$STYLE_TR" --text "$SCRIPT_TR" --max-slot-sec 17.8
+          fi
 
       - name: Generate V2 30s horror-action score & heavy heartbeat SFX bed
         run: |
@@ -83,40 +105,24 @@ jobs:
       - name: Install npm dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
 
-      - name: Render TokenPocket (Charon, No RVC)
+      - name: Render & mux TokenPocket (Charon, No RVC)
         if: ${{ inputs.variant == 'both' || inputs.variant == 'tokenpocket' }}
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STYLE_TP: ${{ inputs.tokenpocket_style }}
-          SCRIPT_TP: ${{ inputs.tokenpocket_script }}
         run: |
           npx remotion render src/index.ts UnifiedFiveActTokenPocket out/tokenpocket_silent.mp4 --muted --concurrency=2 --codec=h264
           python3 scripts/voice_charon_compare.py \
-            --variant tokenpocket \
-            --voice-name Charon \
-            --style-prompt "$STYLE_TP" \
-            --text "$SCRIPT_TP" \
-            --start-ms 0 \
-            --max-slot-sec 17.8 \
+            --variant tokenpocket --voice-name Charon --mux-only \
+            --text "mux" --start-ms 0 \
             --score-wav out/score_sfx_30s.wav \
             --video-in out/tokenpocket_silent.mp4 \
             --video-out out/tokenpocket-charon.mp4
 
-      - name: Render Transit (Charon, No RVC)
+      - name: Render & mux Transit (Charon, No RVC)
         if: ${{ inputs.variant == 'both' || inputs.variant == 'transit' }}
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STYLE_TR: ${{ inputs.transit_style }}
-          SCRIPT_TR: ${{ inputs.transit_script }}
         run: |
           npx remotion render src/index.ts UnifiedFiveActTransit out/transit_silent.mp4 --muted --concurrency=2 --codec=h264
           python3 scripts/voice_charon_compare.py \
-            --variant transit \
-            --voice-name Charon \
-            --style-prompt "$STYLE_TR" \
-            --text "$SCRIPT_TR" \
-            --start-ms 0 \
-            --max-slot-sec 17.8 \
+            --variant transit --voice-name Charon --mux-only \
+            --text "mux" --start-ms 0 \
             --score-wav out/score_sfx_30s.wav \
             --video-in out/transit_silent.mp4 \
             --video-out out/transit-charon.mp4
