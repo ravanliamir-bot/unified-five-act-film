@@ -1,13 +1,13 @@
 {
   "name": "winter-challenge-race-update",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Remotion 4 psychological short film (1920x1080, 30fps, 80.0s / 2400f) dynamically synced to -13 LUFS narration.",
+  "description": "Audio-locked dark-cinema Remotion 4 film (1920x1080, 30fps) built from scratch.",
   "scripts": {
     "start": "remotion studio",
-    "build": "remotion render WinterChallengeRaceUpdate out/winter-challenge-race-update.mp4 --concurrency=2",
     "typecheck": "tsc --noEmit",
-    "sfx": "python3 scripts/generate_sub_rumble_sfx.py"
+    "sfx": "python3 scripts/generate_sub_rumble_sfx.py",
+    "build": "remotion render WinterChallengeRaceUpdate out/winter-challenge-race-update.mp4 --concurrency=2"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.240",
