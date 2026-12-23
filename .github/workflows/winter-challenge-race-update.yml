@@ -1,0 +1,63 @@
+name: Render WinterChallengeRaceUpdate (80s, 1920x1080)
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "Gemini TTS voice (Charon or Fenrir)"
+        required: false
+        default: "Charon"
+        type: choice
+        options:
+          - Charon
+          - Fenrir
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Generate 80s narration (1 single Gemini TTS call)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VOICE_NAME: ${{ inputs.voice || 'Charon' }}
+        run: |
+          python3 scripts/generate_monologue_80s.py --voice "$VOICE_NAME" --out-dir out_audio
+          mkdir -p winter-challenge-race-update/public/audio
+          cp out_audio/monologue_80s.wav winter-challenge-race-update/public/audio/race_update_master.wav
+
+      - name: Install Remotion deps, generate sub-rumble SFX, typecheck & render
+        working-directory: winter-challenge-race-update
+        run: |
+          npm install
+          python3 scripts/generate_sub_rumble_sfx.py
+          npm run typecheck
+          npx remotion render WinterChallengeRaceUpdate out/winter-challenge-race-update.mp4 --concurrency=2
+
+      - name: Upload final MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: winter-challenge-race-update-${{ inputs.voice || 'Charon' }}
+          path: |
+            winter-challenge-race-update/out/winter-challenge-race-update.mp4
+            out_audio/qa_monologue_80s.txt
+          retention-days: 14
