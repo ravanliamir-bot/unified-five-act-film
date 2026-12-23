@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { UnifiedFiveActFilm } from "./UnifiedFiveActFilm";
+import { TEMPLATE_CONFIG } from "./templateConfig";
 
 const UnifiedFiveActTokenPocketFilm: React.FC = () => {
   return <UnifiedFiveActFilm variant="tokenpocket" />;
@@ -16,18 +17,18 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="UnifiedFiveActTokenPocket"
         component={UnifiedFiveActTokenPocketFilm}
-        durationInFrames={900}
-        fps={30}
-        width={1080}
-        height={1920}
+        durationInFrames={TEMPLATE_CONFIG.totalFrames}
+        fps={TEMPLATE_CONFIG.fps}
+        width={TEMPLATE_CONFIG.width}
+        height={TEMPLATE_CONFIG.height}
       />
       <Composition
         id="UnifiedFiveActTransit"
         component={UnifiedFiveActTransitFilm}
-        durationInFrames={900}
-        fps={30}
-        width={1080}
-        height={1920}
+        durationInFrames={TEMPLATE_CONFIG.totalFrames}
+        fps={TEMPLATE_CONFIG.fps}
+        width={TEMPLATE_CONFIG.width}
+        height={TEMPLATE_CONFIG.height}
       />
     </>
   );
